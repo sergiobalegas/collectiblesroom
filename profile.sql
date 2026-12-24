@@ -21,3 +21,5 @@ begin
 end $$;
 revoke execute on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- later: the 30-day limit moved from Rooms to the public name (see names_limit.sql)
