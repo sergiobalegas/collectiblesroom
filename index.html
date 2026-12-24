@@ -5,7 +5,8 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>collectiblesroom</title>
+<title>CollectiblesRoom · Show your collection to the world</title>
+<meta name="description" content="Photograph your collection, sort it into categories and share your room. Browse collections of coins, stamps, cards, comics, figures and more.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Figtree:wght@400;600;800&display=swap">
 <style>
 /* Layout: sticky header with two views; category chips; shelves of specimen cards */
@@ -35,6 +36,43 @@ input[type=email],input[type=password]{width:100%;font-size:16px;background:var(
 #loginBtn{border:2px solid var(--line);border-radius:99px;background:var(--ink);color:var(--bg);padding:8px 20px;font-weight:800;transition:transform .15s}
 h1{cursor:pointer}
 </style>
+<style>
+.tabs button svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.tabs{align-items:center}
+.hero{text-align:center;padding:26px 0 30px;display:grid;gap:18px;justify-items:center;border-bottom:2px solid var(--line)}
+.hero h2.big{margin:0;display:block;font:800 clamp(1.7rem,8vw,3rem)/1.15 var(--display);letter-spacing:-.04em;max-width:14em}
+.hero .primary{padding:13px 24px}
+#home>h2{margin-top:22px}
+#home>.search{margin-bottom:18px}
+#rq{display:block;width:100%;font-size:16px;border:2px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);padding:12px 18px 12px 48px}
+#rooms{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+#rooms>.empty{grid-column:1/-1}
+.room{text-align:left;font:inherit}
+.slides{display:block;overflow:hidden;border-radius:15px;border:2px solid #111;aspect-ratio:4/3;background:#fff}
+.track{display:flex;height:100%;transition:transform .7s cubic-bezier(.6,0,.2,1)}
+.room .track img{flex:0 0 100%;width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;object-fit:cover}
+.room b{padding:10px 4px 0;font:600 1rem var(--display)}
+.room small{padding:0 4px 2px;font-weight:600}
+.account>div:first-child{margin-right:auto;min-width:0}
+#roomName{text-align:center;margin:0 auto}
+#roomDD .ddBtn{font:800 1rem var(--display);border-radius:99px;padding:8px 14px}
+#roomDD .ddBtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#roomDD .ddList{right:auto;min-width:230px}
+#roomDD .ddList button.new{border:2px dashed var(--line);font-weight:800;margin-top:4px;justify-content:center}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;cursor:default}
+.sources{display:flex;gap:8px;width:100%}
+.src{flex:1;position:relative;display:block;text-align:center;border:2px solid #111;border-radius:99px;background:#fff;padding:10px 4px;font-weight:800;font-size:.85rem;white-space:nowrap;cursor:pointer}
+.drop .src input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:0}
+.src:focus-within{outline:3px solid #111;outline-offset:2px}
+#meMsg{margin:0;text-align:center;font-weight:800}#meMsg:empty{display:none}
+#myEmail{color:var(--muted)}
+.roomRow{display:flex;gap:8px;margin-bottom:10px}
+.roomRow input{flex:1;min-width:0}
+.roomRow button,#logout{border:2px solid var(--line);border-radius:99px;background:var(--surface);padding:8px 14px;font-weight:800}
+.roomRow button.sure{background:#c9342c;color:#fff}
+.roomRow button:disabled{opacity:.3}
+#logout{display:block;width:100%;margin-top:24px;padding:12px}
+</style>
 </head>
 <body>
 <style>
@@ -49,7 +87,7 @@ main{max-width:960px;margin:auto;padding:16px}
 </style>
 <header><div class="bar"><h1 aria-label="collectiblesroom"><b>collectibles</b><span>room</span></h1>
 <button type="button" id="loginBtn" hidden>Log in</button>
-<div class="tabs" role="tablist" hidden><button id="tG" role="tab" aria-selected="true">Gallery</button><button id="tM" role="tab" aria-selected="false">My collection</button></div></div></header>
+<div class="tabs" role="tablist" hidden><button id="tG" role="tab" aria-selected="true">Explore</button><button id="tM" role="tab" aria-selected="false">My rooms</button><button id="tP" role="tab" aria-selected="false" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button></div></div></header>
 <main>
 <p id="note" role="alert"></p>
 <style>
@@ -69,7 +107,13 @@ h2 small{font:400 .8rem var(--body);color:var(--muted)}
 .del.sure{border-color:#b3372f;background:#b3372f;color:#fff}
 .empty{color:var(--muted);text-align:center;padding:32px 0}
 </style>
-<section id="gallery"><div class="field" id="pickRow" hidden><span id="pickLabel">Collection</span><div id="pickDD"></div></div><div class="chips" id="chips"></div><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="q" aria-label="Search by name" autocomplete="off"></div><div id="shelves"></div></section>
+<section id="home">
+<div class="hero"><h2 class="big">Show your collection to the world</h2><button type="button" class="primary create" id="heroBtn">Create your room</button></div>
+<h2>Find rooms</h2>
+<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="rq" aria-label="Search rooms and objects" autocomplete="off"></div>
+<div id="rooms" class="grid"></div>
+</section>
+<section id="gallery" hidden><div class="account"><button type="button" id="back">← Rooms</button><b id="roomName"></b><button type="button" id="shareRoom">Share</button></div><div class="chips" id="chips"></div><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="q" aria-label="Search by name" autocomplete="off"></div><div id="shelves"></div></section>
 <style>
 form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
 label{display:grid;gap:4px;font-weight:500;font-size:.9rem}
@@ -83,7 +127,7 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 </style>
 <section id="mine" hidden>
 <form id="auth" novalidate>
-<label id="cnameRow" hidden>Collection name<input type="text" id="cname" maxlength="60" autocomplete="off"></label>
+<label id="cnameRow" hidden>Room name<input type="text" id="cname" maxlength="60" autocomplete="off"></label>
 <label>Email<input type="email" id="email" autocomplete="username"></label>
 <label>Password<input type="password" id="password" autocomplete="current-password"></label>
 <button class="primary" id="authBtn">Log in</button>
@@ -91,12 +135,13 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 <p id="authMsg" role="status"></p>
 </form>
 <div id="app" hidden>
-<div class="account"><b id="who"></b><button type="button" id="share">Copy link</button><button type="button" id="logout">Log out</button></div>
+<div class="account"><div id="roomDD"></div><button type="button" id="share">Share</button></div>
 <form id="add" novalidate>
-<div class="drop"><span id="hint" aria-hidden="true">+</span><img id="preview" alt="Selected photo" hidden><input type="file" id="photo" accept="image/*" aria-label="Photo"></div>
+<div class="drop"><span id="hint" aria-hidden="true">+</span><img id="preview" alt="Selected photo" hidden>
+<div class="sources"><label class="src">Take photo<input type="file" id="camera" accept="image/*" capture="environment"></label><label class="src">Choose photo<input type="file" id="photo" accept="image/*"></label></div></div>
 <label>Name<input type="text" id="name" maxlength="80"></label>
 <div class="field"><span id="catLabel">Category</span><input type="hidden" id="category"><div id="addDD"></div></div>
-<button class="primary create"><i>+</i>Add to collection</button>
+<button class="primary create"><i>+</i>Add to room</button>
 <p id="msg" role="status"></p>
 </form>
 <h2>Your items <small id="count"></small><button type="button" id="edit" aria-pressed="false">Edit categories</button></h2>
@@ -105,6 +150,12 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 <div id="filters"><div class="chips" id="mchips"></div><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="mq" aria-label="Search your items by name" autocomplete="off"></div></div>
 <div id="list"></div>
 </div>
+</section>
+<section id="profile" hidden>
+<form id="me" novalidate><label>Your name<input type="text" id="dname" maxlength="60" autocomplete="name"></label>
+<label>Email<input type="email" id="myEmail" readonly></label><button class="primary">Save</button><p id="meMsg" role="status"></p></form>
+<h2>Your rooms</h2><div id="myRooms"></div>
+<button type="button" id="logout">Log out</button>
 </section>
 </main>
 <footer>© <span id="year">2026</span> <span class="brand"><b>collectibles</b>room</span>. All rights reserved.</footer>
@@ -321,16 +372,21 @@ let items=[],photo="",cats=START,editing=false;
 // ---- database ----
 const ready=!SUPABASE_URL.startsWith("PASTE");
 const db=ready?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let user=null,profiles=[],rows=[],saved=new Map(),busy=false,only=new URLSearchParams(location.search).get("c")||"",queue=Promise.resolve();
+let user=null,rooms=[],rows=[],saved=new Map(),busy=false,rid="",viewing="",view="home",queue=Promise.resolve();
 const say=t=>$("note").textContent=t;
 const photoUrl=path=>db.storage.from("photos").getPublicUrl(path).data.publicUrl;
-const catsOf=p=>Array.isArray(p?.categories)?p.categories.filter(c=>c&&typeof c.name==="string"&&/^#[0-9a-f]{6}$/i.test(c.color)):START;
+const catsOf=r=>Array.isArray(r?.categories)?r.categories.filter(c=>c&&typeof c.name==="string"&&/^#[0-9a-f]{6}$/i.test(c.color)):START;
+const roomOf=id=>rooms.find(r=>r.id===id);
+const myRooms=()=>rooms.filter(r=>r.user_id===user?.id);
+const remember=id=>{rid=id;try{localStorage.room=id}catch{}};
 function rebuild(){
-  const byUser=new Map();
-  rows.forEach(r=>{const l=byUser.get(r.user_id)||[];l.push(r);byUser.set(r.user_id,l)});
-  profiles.forEach(p=>{const names=new Set(catsOf(p).map(c=>c.name));
-    p.items=(byUser.get(p.user_id)||[]).map((r,i)=>({id:r.id,name:r.name,cat:names.has(r.cat)?r.cat:OTHERS,img:photoUrl(r.photo_path),path:r.photo_path,no:i+1}))});
-  const mine=profiles.find(p=>p.user_id===user?.id);
+  const byRoom=new Map();
+  rows.forEach(r=>{const l=byRoom.get(r.room_id)||[];l.push(r);byRoom.set(r.room_id,l)});
+  rooms.forEach(room=>{const names=new Set(catsOf(room).map(c=>c.name));
+    room.items=(byRoom.get(room.id)||[]).map((r,i)=>({id:r.id,name:r.name,cat:names.has(r.cat)?r.cat:OTHERS,img:photoUrl(r.photo_path),path:r.photo_path,no:i+1}))});
+  const own=myRooms();
+  if(!own.some(r=>r.id===rid)){let last="";try{last=localStorage.room||""}catch{}rid=(own.find(r=>r.id===last)||own[0])?.id||""}
+  const mine=roomOf(rid);
   cats=mine?[...catsOf(mine)]:[...START];items=mine?[...mine.items]:[];
   saved=new Map(items.map(i=>[i.id,i]));
 }
@@ -345,18 +401,16 @@ async function fetchAll(table,columns,order){
 async function load(){
   if(!db){say("Setup needed: fill in config.js");return}
   try{
-    [profiles,rows]=await Promise.all([fetchAll("profiles","user_id,collection_name,categories","user_id"),fetchAll("items","id,user_id,name,cat,photo_path,created_at","created_at")]);
-    rebuild();account();render();
+    [rooms,rows]=await Promise.all([fetchAll("rooms","id,user_id,name,categories,created_at","created_at"),fetchAll("items","id,user_id,room_id,name,cat,photo_path,created_at","created_at")]);
+    if(user&&!myRooms().length)rooms.push(check(await db.from("rooms").insert({name:"My room"}).select("id,user_id,name,categories,created_at").single()).data);
+    rebuild();account();buildHome();render();
   }catch(e){say("Could not load: "+e.message)}
 }
-// what the public gallery shows: every collection, or the chosen one
+// what a visitor sees: the room that is open
 function publicView(){
-  const list=profiles.map(p=>p.user_id===user?.id?{...p,categories:cats,items}:p).filter(p=>!only||p.user_id===only);
-  const merged=new Map();
-  list.forEach(p=>catsOf(p).forEach(c=>{if(!merged.has(c.name))merged.set(c.name,c)}));
-  const all=list.flatMap(p=>p.items||[]);
-  all.sort((a,b)=>(rows.find(r=>r.id===a.id)?.created_at||"").localeCompare(rows.find(r=>r.id===b.id)?.created_at||""));
-  return{cats:[...merged.values()],items:all};
+  const room=roomOf(viewing);
+  if(!room)return{cats:[],items:[]};
+  return viewing===rid?{cats,items}:{cats:catsOf(room),items:room.items||[]};
 }
 // changes are saved one after another; on failure the screen reloads what is really stored
 function push(job){queue=queue.then(job).then(()=>say("")).catch(async e=>{await load();say("Not saved: "+e.message)})}
@@ -366,7 +420,7 @@ function save(){
   saved=now;
   rows=rows.filter(r=>!gone.some(g=>g.id===r.id));
   changed.forEach(i=>{const r=rows.find(x=>x.id===i.id);if(r)r.cat=i.cat});
-  const mine=profiles.find(p=>p.user_id===user?.id);if(mine)mine.items=[...items];
+  const mine=roomOf(rid);if(mine)mine.items=[...items];
   push(async()=>{
     for(let i=0;i<gone.length;i+=100){const part=gone.slice(i,i+100);
       check(await db.from("items").delete().in("id",part.map(x=>x.id)));
@@ -376,22 +430,23 @@ function save(){
   });
 }
 function saveCats(){
-  const mine=profiles.find(p=>p.user_id===user?.id);if(!mine)return;
-  const list=cats.map(c=>({...c}));mine.categories=list;
-  push(async()=>check(await db.from("profiles").update({categories:list}).eq("user_id",user.id).select().single()));
+  const mine=roomOf(rid);if(!mine)return;
+  const list=cats.map(c=>({...c})),id=rid;mine.categories=list;
+  push(async()=>check(await db.from("rooms").update({categories:list}).eq("id",id).select().single()));
 }
 async function addItem(name,cat){
   busy=true;$("msg").textContent="Saving…";
-  const path=`${user.id}/${crypto.randomUUID()}.jpg`;
+  const path=`${user.id}/${crypto.randomUUID()}.jpg`,room=rid;
   try{
     const blob=await(await fetch(photo)).blob();
     check(await db.storage.from("photos").upload(path,blob,{contentType:"image/jpeg"}));
-    const r=await db.from("items").insert({name,cat,photo_path:path}).select("id,user_id,name,cat,photo_path,created_at").single();
+    const r=await db.from("items").insert({name,cat,photo_path:path,room_id:room}).select("id,user_id,room_id,name,cat,photo_path,created_at").single();
     if(r.error){await db.storage.from("photos").remove([path]);throw r.error}
     await queue;rows.push(r.data);
-    const item={id:r.data.id,name,cat,img:photoUrl(path),path,no:Math.max(0,...items.map(i=>i.no))+1};
-    items=[...items,item];saved.set(item.id,item);profiles.find(p=>p.user_id===user.id).items=[...items];
-    $("add").reset();clearPhoto();render();$("msg").textContent="Added ✓";
+    const target=roomOf(room),item={id:r.data.id,name,cat,img:photoUrl(path),path,no:Math.max(0,...target.items.map(i=>i.no))+1};
+    target.items=[...target.items,item];
+    if(room===rid){items=[...items,item];saved.set(item.id,item)}
+    $("add").reset();clearPhoto();buildHome();render();$("msg").textContent="Added ✓";
   }catch(e){$("msg").textContent="Not added: "+e.message}
   busy=false;pop($("msg"));
 }
@@ -433,7 +488,7 @@ function flip(box,fn){
   box.querySelectorAll("[data-id]").forEach(c=>{const a=old.get(c.dataset.id),b=c.getBoundingClientRect();
     if(!a||!a.width)pop(c,n++);else if(a.x!==b.x||a.y!==b.y)anim(c,[{transform:`translate(${a.x-b.x}px,${a.y-b.y}px)`},{transform:"none"}])});
 }
-function render(){flip($("gallery"),()=>flip($("mine"),draw));pills()}
+function render(){flip($("gallery"),()=>flip($("mine"),draw));$("roomName").textContent=roomOf(viewing)?.name||"";pills()}
 // multi-select chips: nothing selected means everything
 function chips(box,on,used){
   const key=used.map(c=>c+colorOf(c)).join("|");
@@ -662,22 +717,36 @@ function draw(){
   if(picked.size)$("bulkN").textContent=picked.size+" selected";
   $("bulkDel").classList.remove("sure");$("bulkDel").textContent="Delete";
 }
-function tab(mine){
-  if($("mine").hidden!==mine)return;
-  $("mine").hidden=!mine;$("gallery").hidden=mine;$("tM").setAttribute("aria-selected",mine);$("tG").setAttribute("aria-selected",!mine);scrollTo(0,0);
-  render();
-  const view=$(mine?"mine":"gallery");
-  anim(view,[{opacity:0,transform:`translateX(${mine?60:-60}px)`},{opacity:1,transform:"none"}]);
-  view.querySelectorAll(".card").forEach(pop);
+const ORDER={home:0,gallery:1,mine:2,profile:3};
+function show(next,room){
+  if(next==="profile"&&!user)next="mine";
+  if(next==="gallery"){if(!roomOf(room))next="home";else if(room!==viewing){viewing=room;onG.clear();$("q").value=""}}
+  const from=view;view=next;
+  Object.keys(ORDER).forEach(v=>$(v).hidden=v!==next);
+  $("tG").setAttribute("aria-selected",next==="home"||next==="gallery");$("tM").setAttribute("aria-selected",next==="mine");$("tP").setAttribute("aria-selected",next==="profile");
+  document.title=next==="gallery"?roomOf(viewing).name+" · CollectiblesRoom":"CollectiblesRoom · Show your collection to the world";
+  if(next==="home")buildHome();
+  if(next==="profile")drawProfile();
+  scrollTo(0,0);loginLabel();render();
+  if(from!==next){const e=$(next),dir=ORDER[next]>ORDER[from]?1:-1;
+    anim(e,[{opacity:0,transform:`translateX(${60*dir}px)`},{opacity:1,transform:"none"}]);
+    e.querySelectorAll(".card").forEach(pop)}
 }
+const link=(v,room)=>location.pathname+(v==="gallery"?"?r="+room:"");
+// each screen gets its own history entry, so the phone's back button works
+function go(next,room){
+  show(next,room);
+  history.pushState({v:view,r:viewing},"",link(view,viewing));
+}
+addEventListener("popstate",e=>show(e.state?.v||"home",e.state?.r));
 $("zoom").onclick=()=>{
   if(calm){$("zoom").close();return}
   anim($("zoom"),[{opacity:1,transform:"none"},{opacity:0,transform:"scale(.7)"}],{duration:180,easing:"ease-in",fill:"forwards"}).onfinish=function(){$("zoom").close();this.cancel()};
 };
-$("tG").onclick=()=>tab(false);$("tM").onclick=()=>tab(true);
-const clearPhoto=()=>{photo="";$("preview").hidden=true;$("hint").hidden=false};
-$("photo").onchange=async()=>{
-  const file=$("photo").files[0];if(!file)return;
+$("tG").onclick=()=>go("home");$("tM").onclick=()=>go("mine");$("tP").onclick=()=>go("profile");
+const clearPhoto=()=>{photo="";$("photo").value=$("camera").value="";$("preview").hidden=true;$("hint").hidden=false};
+$("photo").onchange=$("camera").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
   const url=URL.createObjectURL(file);
   try{const img=new Image();img.src=url;await img.decode();
     const k=Math.min(1,1000/Math.max(img.width,img.height)),c=el("canvas",{width:Math.round(img.width*k),height:Math.round(img.height*k)}),x=c.getContext("2d");
@@ -694,7 +763,7 @@ $("add").onsubmit=e=>{
   if(missing){$("msg").textContent=missing;anim($("add"),[0,-10,8,-5,3,0].map(x=>({transform:`translateX(${x}px)`})),{easing:"linear"});return}
   addItem(name,cat);
 };
-$("q").oninput=$("mq").oninput=render;
+$("q").oninput=$("mq").oninput=render;$("rq").oninput=()=>buildHome();
 const editLabel=()=>{$("edit").textContent=editing?"✓ Done":"✎ Edit categories";$("edit").setAttribute("aria-pressed",editing);$("addCat").hidden=!editing};
 $("edit").onclick=()=>{if(renaming)commitRename();editing=!editing;coloring="";picked.clear();$("catMsg").textContent="";editLabel();render();
   pop($("edit"));if(editing){pop($("addCat"));document.querySelectorAll("#list .tools button").forEach((b,i)=>anim(b,[{transform:"scale(0) rotate(-90deg)"},{transform:"none"}],{delay:Math.min(i,20)*20}))}};
@@ -715,51 +784,123 @@ document.querySelectorAll("h1 b,h1 span").forEach((e,i)=>anim(e,[{opacity:0,tran
 <script>
 let signup=false;
 function account(){
-  const mine=profiles.find(p=>p.user_id===user?.id);
   $("auth").hidden=!!user;$("app").hidden=!user;
-  document.querySelector(".tabs").hidden=!user;$("loginBtn").hidden=!!user;loginLabel();pills();
-  $("who").textContent=mine?.collection_name||"";
-  $("pickRow").hidden=profiles.length<2;
-  pickDD.set(profiles.find(p=>p.user_id===only)?.user_id||"");
+  document.querySelector(".tabs").hidden=!user;$("loginBtn").hidden=!!user;loginLabel();
+  $("heroBtn").lastChild.textContent=user?"Open my rooms":"Create your room";
+  roomDD.set();pills();
 }
-const loginLabel=()=>$("loginBtn").textContent=$("mine").hidden?"Log in":"← Gallery";
-$("loginBtn").onclick=()=>{tab($("mine").hidden);loginLabel();pop($("loginBtn"))};
-document.querySelector("h1").onclick=()=>{tab(false);if(!user)loginLabel()};
-// collection picker, same look as the category menu
-const pickDD=(()=>{
+const loginLabel=()=>$("loginBtn").textContent=view==="mine"?"← Rooms":"Log in";
+$("loginBtn").onclick=()=>{go(view==="mine"?"home":"mine");pop($("loginBtn"))};
+document.querySelector("h1").onclick=()=>go("home");
+$("back").onclick=()=>go("home");
+// landing page: one card per room, its photos sliding by
+let cardsKey="";
+function buildHome(){
+  const term=plain($("rq").value.trim());
+  const list=rooms.map(r=>r.id===rid?{...r,items}:r).filter(r=>r.items?.length&&(plain(r.name).includes(term)||r.items.some(i=>plain(i.name).includes(term)))).reverse();
+  const key=JSON.stringify([term,list.map(r=>[r.id,r.name,r.items.length,r.items.slice(-6).map(i=>i.id)])]);
+  if(key===cardsKey)return;cardsKey=key;
+  $("rooms").replaceChildren(...list.map((r,n)=>{
+    const shots=r.items.slice(-6).reverse();
+    const track=el("span",{className:"track"},...shots.map((i,k)=>el("img",{src:i.img,alt:k?"":i.name})));
+    const b=el("button",{type:"button",className:"card room"},el("span",{className:"slides"},track),el("b",{textContent:r.name}),el("small",{textContent:count(r.items.length)}));
+    b.style.setProperty("--c",PALETTE[n%PALETTE.length]);b.dataset.id="room:"+r.id;b.dataset.at=0;
+    b.onclick=()=>go("gallery",r.id);return b}));
+  if(!list.length)$("rooms").append(empty(term?"No rooms match.":"No rooms yet."));
+  [...$("rooms").children].forEach(pop);
+}
+if(!calm){let turn=0;setInterval(()=>{if(view!=="home"||document.hidden)return;turn++;
+  [...$("rooms").querySelectorAll(".room")].forEach((c,n)=>{const t=c.querySelector(".track");if((turn+n)%3||t.children.length<2)return;
+    c.dataset.at=(+c.dataset.at+1)%t.children.length;t.style.transform=`translateX(-${c.dataset.at*100}%)`})},900)}
+$("heroBtn").onclick=()=>{if(!user&&!signup)$("switch").click();go("mine")};
+// sharing uses the phone's share menu, or copies the link
+async function share(id,button){
+  const url=location.origin+location.pathname+"?r="+id;
+  if(navigator.share){try{await navigator.share({title:roomOf(id).name,url});return}catch(e){if(e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(url);button.textContent="Link copied ✓"}catch{prompt("Public link",url)}
+  setTimeout(()=>button.textContent="Share",2000);
+}
+$("share").onclick=()=>share(rid,$("share"));$("shareRoom").onclick=()=>share(viewing,$("shareRoom"));
+function openRoom(id){
+  if(renaming)commitRename();
+  remember(id);editing=false;coloring="";editLabel();picked.clear();onM.clear();$("mq").value="";$("msg").textContent="";$("catMsg").textContent="";
+  $("add").reset();clearPhoto();rebuild();roomDD.set();render();pop($("roomDD"));
+}
+function newRoom(){
+  const input=el("input",{type:"text",maxLength:60,autocomplete:"off"}),err=el("p",{className:"err"});
+  const create=async()=>{const name=input.value.trim();
+    if(!name){err.textContent="Write a name.";return}
+    err.textContent="";await queue;
+    const r=await db.from("rooms").insert({name}).select("id,user_id,name,categories,created_at").single();
+    if(r.error){err.textContent=r.error.message;return}
+    rooms.push({...r.data,items:[]});closeSheet();openRoom(r.data.id)};
+  input.onkeydown=e=>{if(e.key==="Enter")create()};
+  sheet("New room",el("label",{},"Name",input),err,action("Create room",create,"create"));
+}
+// room picker: top left of My rooms
+const roomDD=(()=>{
   const text=el("span"),btn=el("button",{type:"button",className:"ddBtn"},text),list=el("div",{className:"ddList",hidden:true}),box=el("div",{className:"dd"},btn,list);
-  btn.setAttribute("aria-haspopup","listbox");btn.setAttribute("aria-labelledby","pickLabel");
-  const label=id=>profiles.find(p=>p.user_id===id)?.collection_name||"All collections";
-  box.set=id=>text.textContent=label(id);box.close=()=>list.hidden=true;
+  btn.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+  btn.setAttribute("aria-haspopup","listbox");btn.setAttribute("aria-expanded",false);
+  box.set=()=>text.textContent=roomOf(rid)?.name||"";box.close=()=>{list.hidden=true;btn.setAttribute("aria-expanded",false)};
   btn.onclick=()=>{
     if(!list.hidden)return box.close();
-    list.replaceChildren(...["",...profiles.map(p=>p.user_id)].map(id=>{const o=el("button",{type:"button",textContent:label(id)});
-      o.onclick=()=>{only=id;onG.clear();box.set(id);box.close();render()};return o}));
-    list.hidden=false;anim(list,[{opacity:0,transform:"scaleY(.6)"},{opacity:1,transform:"none"}],{duration:200});
+    const make=(label,fn,extra={})=>{const o=el("button",{type:"button",textContent:label,...extra});o.onclick=()=>{box.close();fn()};return o};
+    list.replaceChildren(...myRooms().map(r=>{const o=make(r.name,()=>openRoom(r.id));o.setAttribute("aria-selected",r.id===rid);return o}),make("+ Add new room",newRoom,{className:"new"}));
+    list.hidden=false;btn.setAttribute("aria-expanded",true);anim(list,[{opacity:0,transform:"scaleY(.6)"},{opacity:1,transform:"none"}],{duration:200});
   };
   return box;
 })();
-$("pickDD").append(pickDD);
+$("roomDD").append(roomDD);
+// profile
+function drawProfile(){
+  $("dname").value=user.user_metadata?.display_name||"";$("myEmail").value=user.email||"";$("meMsg").textContent="";
+  const own=myRooms();
+  $("myRooms").replaceChildren(...own.map(r=>{
+    const input=el("input",{type:"text",value:r.name,maxLength:60});input.setAttribute("aria-label","Name of "+r.name);
+    const ok=el("button",{type:"button",textContent:"Rename"}),del=el("button",{type:"button",textContent:"Delete",disabled:own.length<2});
+    ok.onclick=async()=>{const name=input.value.trim();if(!name||name===r.name){input.value=r.name;return}
+      const res=await db.from("rooms").update({name}).eq("id",r.id).select().single();
+      if(res.error){say("Not saved: "+res.error.message);return}
+      r.name=name;roomDD.set();drawProfile();$("meMsg").textContent="Room renamed ✓"};
+    del.onclick=async()=>{
+      if(!del.classList.contains("sure")){del.classList.add("sure");del.textContent=r.items.length?"Delete "+count(r.items.length)+"?":"Sure?";setTimeout(()=>{del.classList.remove("sure");del.textContent="Delete"},4000);return}
+      del.disabled=true;await queue;
+      const paths=rows.filter(x=>x.room_id===r.id).map(x=>x.photo_path);
+      const res=await db.from("rooms").delete().eq("id",r.id);
+      if(res.error){say("Not deleted: "+res.error.message);del.disabled=false;return}
+      for(let i=0;i<paths.length;i+=100)await db.storage.from("photos").remove(paths.slice(i,i+100));
+      rooms=rooms.filter(x=>x.id!==r.id);rows=rows.filter(x=>x.room_id!==r.id);
+      if(viewing===r.id)viewing="";rebuild();roomDD.set();drawProfile()};
+    return el("div",{className:"roomRow"},input,ok,del)}));
+}
+$("me").onsubmit=async e=>{e.preventDefault();
+  const{data,error}=await db.auth.updateUser({data:{display_name:$("dname").value.trim()}});
+  if(!error)user=data.user;$("meMsg").textContent=error?error.message:"Saved ✓"};
 $("switch").onclick=()=>{signup=!signup;$("cnameRow").hidden=!signup;$("authMsg").textContent="";
   $("authBtn").textContent=signup?"Create account":"Log in";$("switch").textContent=signup?"I already have an account":"Create an account";
   $("password").autocomplete=signup?"new-password":"current-password";pop($("authBtn"))};
 $("auth").onsubmit=async e=>{
   e.preventDefault();if(!db)return;
   const email=$("email").value.trim(),password=$("password").value,name=$("cname").value.trim();
-  const bad=signup&&!name?"Name your collection.":!email?"Write your email.":password.length<8&&signup?"Use at least 8 characters.":!password?"Write your password.":"";
+  const bad=signup&&!name?"Name your room.":!email?"Write your email.":password.length<8&&signup?"Use at least 8 characters.":!password?"Write your password.":"";
   if(bad){$("authMsg").textContent=bad;return}
   $("authMsg").textContent="One moment…";
   const{data,error}=signup?await db.auth.signUp({email,password,options:{data:{collection_name:name}}}):await db.auth.signInWithPassword({email,password});
   if(error){$("authMsg").textContent=error.message;return}
   if(!data.session){$("authMsg").textContent="Check your email to confirm, then log in.";return}
   $("authMsg").textContent="";$("password").value="";
-  user=data.session.user;await load();
+  user=data.session.user;rid="";await load();go("mine");
 };
-$("logout").onclick=async()=>{await queue;await db.auth.signOut();if(signup)$("switch").click();$("authMsg").textContent="";user=null;editing=false;editLabel();picked.clear();onM.clear();$("add").reset();clearPhoto();$("msg").textContent="";rebuild();tab(false);account();render()};
-$("share").onclick=async()=>{const url=location.origin+location.pathname+"?c="+user.id;
-  try{await navigator.clipboard.writeText(url);$("share").textContent="Copied ✓"}catch{prompt("Your public link",url)}
-  setTimeout(()=>$("share").textContent="Copy link",2000)};
-(async()=>{if(db){const{data}=await db.auth.getSession();user=data.session?.user||null}await load()})();
+$("logout").onclick=async()=>{await queue;await db.auth.signOut();if(signup)$("switch").click();$("authMsg").textContent="";user=null;rid="";editing=false;editLabel();picked.clear();onM.clear();$("add").reset();clearPhoto();$("msg").textContent="";rebuild();account();go("home")};
+(async()=>{
+  if(db){const{data}=await db.auth.getSession();user=data.session?.user||null}
+  const q=new URLSearchParams(location.search);
+  await load();
+  const shared=q.get("r")||rooms.find(r=>r.user_id===q.get("c"))?.id;
+  if(shared&&roomOf(shared))show("gallery",shared);else show("home");
+  history.replaceState({v:view,r:viewing},"",link(view,viewing));
+})();
 </script>
 </body>
 </html>
