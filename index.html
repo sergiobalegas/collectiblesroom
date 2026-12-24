@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CollectiblesRoom · Show your collection to the world</title>
-<meta name="description" content="Photograph your collection, sort it into categories and share your room. Browse collections of coins, stamps, cards, comics, figures and more.">
+<meta name="description" content="Photograph your collection, sort it into categories and share your Room. Browse collections of coins, stamps, cards, comics, figures and more.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Figtree:wght@400;600;800&display=swap">
 <style>
 /* Layout: sticky header with two views; category chips; shelves of specimen cards */
@@ -71,6 +71,16 @@ h1{cursor:pointer}
 .shareBtn{display:flex;align-items:center;gap:6px}
 .shareBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
+<style>
+.obj{text-align:left;font:inherit}
+.obj img{width:100%}
+.obj b{padding:10px 4px 0}
+.obj small{display:block;padding:0 4px 2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.owner{border:2px solid var(--line);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:4px 4px 0 var(--line);display:grid;gap:10px}
+.owner b{font:600 1rem var(--display);overflow-wrap:anywhere}
+.owner span{display:flex;flex-wrap:wrap;gap:8px}
+.owner button{border:2px solid var(--line);border-radius:99px;background:var(--surface);padding:6px 14px;font-weight:800}
+</style>
 </head>
 <body>
 <style>
@@ -85,7 +95,7 @@ main{max-width:960px;margin:auto;padding:16px}
 </style>
 <header><div class="bar"><h1 aria-label="CollectiblesRoom"><b>Collectibles</b><span>Room</span></h1>
 <button type="button" id="loginBtn" hidden>Log in</button>
-<div class="tabs" role="tablist" hidden><button id="tG" role="tab" aria-selected="true">Explore</button><button id="tM" role="tab" aria-selected="false">My rooms</button><button id="tP" role="tab" aria-selected="false" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button></div></div></header>
+<div class="tabs" role="tablist" hidden><button id="tG" role="tab" aria-selected="true">Explore</button><button id="tM" role="tab" aria-selected="false">My Rooms</button><button id="tP" role="tab" aria-selected="false" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button></div></div></header>
 <main>
 <p id="note" role="alert"></p>
 <style>
@@ -111,7 +121,7 @@ h2 small{font:400 .8rem var(--body);color:var(--muted)}
 <div id="hot" class="grid roomGrid"></div>
 </section>
 <section id="explore" hidden>
-<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="rq" aria-label="Search rooms, categories and objects" autocomplete="off"></div>
+<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="rq" aria-label="Search Rooms, objects and owners" autocomplete="off"></div>
 <div id="found"></div>
 </section>
 <section id="gallery" hidden><div class="account"><button type="button" id="back">← Rooms</button><b id="roomName"></b><button type="button" id="shareRoom" class="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M7 11H5v9h14v-9h-2"/></svg><span>Share</span></button></div><div class="chips" id="chips"></div><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="q" aria-label="Search by name" autocomplete="off"></div><div id="shelves"></div></section>
@@ -128,7 +138,7 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 </style>
 <section id="mine" hidden>
 <form id="auth" novalidate>
-<label id="cnameRow" hidden>Room name<input type="text" id="cname" maxlength="60" autocomplete="off"></label>
+<label id="cnameRow" hidden>Room Name<input type="text" id="cname" maxlength="60" autocomplete="off"></label>
 <label>Email<input type="email" id="email" autocomplete="username"></label>
 <label>Password<input type="password" id="password" autocomplete="current-password"></label>
 <button class="primary" id="authBtn">Log in</button>
@@ -142,7 +152,7 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 <input type="file" id="photo" accept="image/*,android/allowCamera" aria-label="Add photo"></div>
 <label>Name<input type="text" id="name" maxlength="80"></label>
 <div class="field"><span id="catLabel">Category</span><input type="hidden" id="category"><div id="addDD"></div></div>
-<button class="primary create"><i>+</i>Add to room</button>
+<button class="primary create"><i>+</i>Add to Room</button>
 <p id="msg" role="status"></p>
 </form>
 <h2>Your items <small id="count"></small><button type="button" id="edit" aria-pressed="false">Edit categories</button></h2>
@@ -153,9 +163,9 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 </div>
 </section>
 <section id="profile" hidden>
-<form id="me" novalidate><label>Your name<input type="text" id="dname" maxlength="60" autocomplete="name"></label>
+<form id="me" novalidate><label>Public name (shown to everyone)<input type="text" id="dname" maxlength="40" autocomplete="nickname"></label>
 <label>Email<input type="email" id="myEmail" readonly></label><button class="primary">Save</button><p id="meMsg" role="status"></p></form>
-<h2>Your rooms</h2><div id="myRooms"></div>
+<h2>Your Rooms</h2><div id="myRooms"></div>
 <button type="button" id="logout">Log out</button>
 </section>
 </main>
@@ -373,10 +383,11 @@ let items=[],photo="",cats=START,editing=false;
 // ---- database ----
 const ready=!SUPABASE_URL.startsWith("PASTE");
 const db=ready?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let user=null,rooms=[],rows=[],saved=new Map(),busy=false,rid="",viewing="",view="home",queue=Promise.resolve();
+let user=null,profiles=[],rooms=[],rows=[],saved=new Map(),busy=false,rid="",viewing="",view="home",queue=Promise.resolve();
 const say=t=>$("note").textContent=t;
 const photoUrl=path=>db.storage.from("photos").getPublicUrl(path).data.publicUrl;
 const catsOf=r=>Array.isArray(r?.categories)?r.categories.filter(c=>c&&typeof c.name==="string"&&/^#[0-9a-f]{6}$/i.test(c.color)):START;
+const ownerName=id=>profiles.find(p=>p.user_id===id)?.display_name||"";
 const roomOf=id=>rooms.find(r=>r.id===id);
 const myRooms=()=>rooms.filter(r=>r.user_id===user?.id);
 const remember=id=>{rid=id;try{localStorage.room=id}catch{}};
@@ -402,8 +413,8 @@ async function fetchAll(table,columns,order){
 async function load(){
   if(!db){say("Setup needed: fill in config.js");return}
   try{
-    [rooms,rows]=await Promise.all([fetchAll("rooms","id,user_id,name,categories,created_at","created_at"),fetchAll("items","id,user_id,room_id,name,cat,photo_path,created_at","created_at")]);
-    if(user&&!myRooms().length)rooms.push(check(await db.from("rooms").insert({name:"My room"}).select("id,user_id,name,categories,created_at").single()).data);
+    [profiles,rooms,rows]=await Promise.all([fetchAll("profiles","user_id,display_name","user_id"),fetchAll("rooms","id,user_id,name,categories,created_at","created_at"),fetchAll("items","id,user_id,room_id,name,cat,photo_path,created_at","created_at")]);
+    if(user&&!myRooms().length)rooms.push(check(await db.from("rooms").insert({name:"My Room"}).select("id,user_id,name,categories,created_at").single()).data);
     rebuild();account();buildHome();buildExplore();render();
   }catch(e){say("Could not load: "+e.message)}
 }
@@ -814,18 +825,37 @@ function buildHome(){
   const list=hottest(stocked()).slice(0,6),key=JSON.stringify(signature(list));
   if(key===cardsKey.home)return;cardsKey.home=key;
   $("hot").replaceChildren(...list.map((r,n)=>roomCard(r,n,"hot:")));
-  if(!list.length)$("hot").append(empty("No rooms yet."));
+  if(!list.length)$("hot").append(empty("No Rooms yet."));
   [...$("hot").children].forEach(pop);
 }
+const grid=(cls,kids)=>el("div",{className:"grid "+cls},...kids);
+function objectCard({room,item},n){
+  const b=el("button",{type:"button",className:"card obj"},el("img",{src:item.img,alt:""}),el("b",{textContent:item.name}),el("small",{textContent:room.name}));
+  b.style.setProperty("--c",room.id===viewing?GREY:(catsOf(room).find(c=>c.name===item.cat)?.color||GREY));b.dataset.id="obj:"+item.id;
+  b.onclick=()=>{go("gallery",room.id);$("q").value=item.name;render()};return b}
+function ownerCard({id,name,list}){
+  const c=el("div",{className:"owner"},el("b",{textContent:name}),el("span",{},...list.map(r=>{const b=el("button",{type:"button",textContent:r.name});b.onclick=()=>go("gallery",r.id);return b})));
+  c.dataset.id="owner:"+id;return c}
 function buildExplore(){
-  const term=plain($("rq").value.trim()),all=stocked();
-  const found=all.filter(r=>plain(r.name).includes(term)||r.items.some(i=>plain(i.name).includes(term)||plain(i.cat).includes(term)));
-  const sections=term?[["Results",hottest(found)]]:[["Hottest",hottest(all).slice(0,6)],["Collectors",[...all].sort((a,b)=>b.items.length-a.items.length).slice(0,6)],["New",[...all].reverse().slice(0,6)]];
-  const key=JSON.stringify([term,sections.map(([t,l])=>[t,signature(l)])]);
+  const term=plain($("rq").value.trim()),all=stocked(),has=t=>plain(t).includes(term);
+  let sections,key;
+  if(term){
+    const found=hottest(all.filter(r=>has(r.name)||r.items.some(i=>has(i.cat))));
+    const objects=all.flatMap(room=>room.items.filter(i=>has(i.name)||has(i.cat)).map(item=>({room,item}))).reverse().slice(0,24);
+    const owners=profiles.filter(p=>p.display_name&&has(p.display_name)).map(p=>({id:p.user_id,name:p.display_name,list:all.filter(r=>r.user_id===p.user_id)})).filter(o=>o.list.length);
+    sections=[["Rooms",found.length,()=>grid("roomGrid",found.map((r,n)=>roomCard(r,n,"found:")))],
+      ["Objects",objects.length,()=>grid("",objects.map(objectCard))],
+      ["Owners",owners.length,()=>el("div",{},...owners.map(ownerCard))]];
+    key=JSON.stringify([term,signature(found),objects.map(o=>[o.item.id,o.item.name,o.room.name]),owners.map(o=>[o.name,o.list.map(r=>r.name)])]);
+  }else{
+    const lists=[["Hottest",hottest(all).slice(0,6)],["Collectors",[...all].sort((a,b)=>b.items.length-a.items.length).slice(0,6)],["New",[...all].reverse().slice(0,6)]];
+    sections=lists.map(([t,l])=>[t,l.length,()=>grid("roomGrid",l.map((r,n)=>roomCard(r,n,t+":")))]);
+    key=JSON.stringify(lists.map(([t,l])=>[t,signature(l)]));
+  }
   if(key===cardsKey.explore)return;cardsKey.explore=key;
-  $("found").replaceChildren(...sections.filter(([,l])=>l.length).flatMap(([title,l])=>[el("h2",{textContent:title}),el("div",{className:"grid roomGrid"},...l.map((r,n)=>roomCard(r,n,title+":")))]));
-  if(!found.length||!all.length)$("found").replaceChildren(empty(term?"No rooms match.":"No rooms yet."));
-  $("found").querySelectorAll(".room").forEach(pop);
+  $("found").replaceChildren(...sections.filter(s=>s[1]).flatMap(([title,,make])=>[el("h2",{textContent:title}),make()]));
+  if(!sections.some(s=>s[1]))$("found").replaceChildren(empty(term?"No matches.":"No Rooms yet."));
+  $("found").querySelectorAll(".card,.owner").forEach(pop);
 }
 if(!calm){let turn=0;setInterval(()=>{if((view!=="home"&&view!=="explore")||document.hidden)return;turn++;
   [...$(view).querySelectorAll(".room")].forEach((c,n)=>{const t=c.querySelector(".track");if((turn+n)%3||t.children.length<2)return;
@@ -853,7 +883,7 @@ function newRoom(){
     if(r.error){err.textContent=r.error.message;return}
     rooms.push({...r.data,items:[]});closeSheet();openRoom(r.data.id)};
   input.onkeydown=e=>{if(e.key==="Enter")create()};
-  sheet("New room",el("label",{},"Name",input),err,action("Create room",create,"create"));
+  sheet("New Room",el("label",{},"Name",input),err,action("Create Room",create,"create"));
 }
 // room picker: top left of My rooms
 const roomDD=(()=>{
@@ -864,7 +894,7 @@ const roomDD=(()=>{
   btn.onclick=()=>{
     if(!list.hidden)return box.close();
     const make=(label,fn,extra={})=>{const o=el("button",{type:"button",textContent:label,...extra});o.onclick=()=>{box.close();fn()};return o};
-    list.replaceChildren(...myRooms().map(r=>{const o=make(r.name,()=>openRoom(r.id));o.setAttribute("aria-selected",r.id===rid);return o}),make("+ Add new room",newRoom,{className:"new"}));
+    list.replaceChildren(...myRooms().map(r=>{const o=make(r.name,()=>openRoom(r.id));o.setAttribute("aria-selected",r.id===rid);return o}),make("+ Add new Room",newRoom,{className:"new"}));
     list.hidden=false;btn.setAttribute("aria-expanded",true);anim(list,[{opacity:0,transform:"scaleY(.6)"},{opacity:1,transform:"none"}],{duration:200});
   };
   return box;
@@ -872,7 +902,7 @@ const roomDD=(()=>{
 $("roomDD").append(roomDD);
 // profile
 function drawProfile(){
-  $("dname").value=user.user_metadata?.display_name||"";$("myEmail").value=user.email||"";$("meMsg").textContent="";
+  $("dname").value=ownerName(user.id);$("myEmail").value=user.email||"";$("meMsg").textContent="";
   const own=myRooms();
   $("myRooms").replaceChildren(...own.map(r=>{
     const input=el("input",{type:"text",value:r.name,maxLength:60});input.setAttribute("aria-label","Name of "+r.name);
@@ -893,15 +923,16 @@ function drawProfile(){
     return el("div",{className:"roomRow"},input,ok,del)}));
 }
 $("me").onsubmit=async e=>{e.preventDefault();
-  const{data,error}=await db.auth.updateUser({data:{display_name:$("dname").value.trim()}});
-  if(!error)user=data.user;$("meMsg").textContent=error?error.message:"Saved ✓"};
+  const name=$("dname").value.trim()||null,res=await db.from("profiles").update({display_name:name}).eq("user_id",user.id).select("user_id,display_name").single();
+  if(!res.error){profiles=[...profiles.filter(p=>p.user_id!==user.id),res.data];cardsKey={}}
+  $("meMsg").textContent=res.error?res.error.message:"Saved ✓"};
 $("switch").onclick=()=>{signup=!signup;$("cnameRow").hidden=!signup;$("authMsg").textContent="";
   $("authBtn").textContent=signup?"Create account":"Log in";$("switch").textContent=signup?"I already have an account":"Create an account";
   $("password").autocomplete=signup?"new-password":"current-password";pop($("authBtn"))};
 $("auth").onsubmit=async e=>{
   e.preventDefault();if(!db)return;
   const email=$("email").value.trim(),password=$("password").value,name=$("cname").value.trim();
-  const bad=signup&&!name?"Name your room.":!email?"Write your email.":password.length<8&&signup?"Use at least 8 characters.":!password?"Write your password.":"";
+  const bad=signup&&!name?"Name your Room.":!email?"Write your email.":password.length<8&&signup?"Use at least 8 characters.":!password?"Write your password.":"";
   if(bad){$("authMsg").textContent=bad;return}
   $("authMsg").textContent="One moment…";
   const{data,error}=signup?await db.auth.signUp({email,password,options:{data:{collection_name:name}}}):await db.auth.signInWithPassword({email,password});
