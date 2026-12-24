@@ -243,6 +243,7 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 <div class="field" id="myCountryBox"></div><label>Email<input type="email" id="myEmail" readonly></label><button class="primary">Save</button><p id="meMsg" role="status"></p></form>
 <h2>Your Rooms</h2><div id="myRooms"></div>
 <button type="button" id="logout">Log out</button>
+<button type="button" class="textBtn" id="delAccount">Delete account</button>
 </section>
 </main>
 <div id="splash" hidden aria-hidden="true"><div class="lockup">
@@ -455,6 +456,16 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .flagged>.flag{position:absolute;left:16px;top:50%;transform:translateY(-50%);pointer-events:none}
 .flag{width:24px;height:18px;flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.2);object-fit:cover}
 .ddList.inline button{display:flex;align-items:center;gap:10px}
+.roomRow{align-items:center;min-height:44px}
+.roomRow b{flex:1;min-width:0;overflow-wrap:anywhere}
+.roomRow .iconBtn{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0}
+.roomRow .iconBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.roomRow .iconBtn.off{opacity:.3}
+.roomRow .iconBtn.ok{background:#0d7a3b;color:#fff}
+.textBtn{display:block;margin:14px auto 0;border:0;background:none;padding:8px;font-weight:800;text-decoration:underline;color:inherit}
+#delAccount{color:#c9342c;margin-top:28px}
+.warn{margin:0;text-align:center}
+.primary.danger{background:#c9342c;color:#fff}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -506,13 +517,13 @@ async function fetchAll(table,columns,order){
 async function load(){
   if(!db){say("Setup needed: fill in config.js");return}
   try{
-    [profiles,rooms,rows]=await Promise.all([fetchAll("profiles","user_id,display_name","user_id"),fetchAll("rooms","id,user_id,name,categories,stamps,created_at","created_at"),fetchAll("items","id,user_id,room_id,name,cat,photo_path,likes,created_at","created_at")]);
+    [profiles,rooms,rows]=await Promise.all([fetchAll("profiles","user_id,display_name","user_id"),fetchAll("rooms","id,user_id,name,categories,stamps,renamed_at,created_at","created_at"),fetchAll("items","id,user_id,room_id,name,cat,photo_path,likes,created_at","created_at")]);
     liked=new Set();stamped="";
     if(user){
       (await fetchAll("likes","item_id","item_id")).forEach(x=>liked.add(x.item_id));
       stamped=check(await db.from("stamps").select("room_id").eq("day",today())).data[0]?.room_id||"";
     }
-    if(user&&!myRooms().length)rooms.push(check(await db.from("rooms").insert({name:"My Room"}).select("id,user_id,name,categories,stamps,created_at").single()).data);
+    if(user&&!myRooms().length)rooms.push(check(await db.from("rooms").insert({name:"My Room"}).select("id,user_id,name,categories,stamps,renamed_at,created_at").single()).data);
     rebuild();account();buildHome();buildExplore();render();
   }catch(e){say("Could not load: "+e.message)}
 }
@@ -1003,7 +1014,7 @@ function newRoom(){
   const create=async()=>{const name=input.value.trim();
     if(!name){err.textContent="Write a name.";return}
     err.textContent="";await queue;
-    const r=await db.from("rooms").insert({name}).select("id,user_id,name,categories,stamps,created_at").single();
+    const r=await db.from("rooms").insert({name}).select("id,user_id,name,categories,stamps,renamed_at,created_at").single();
     if(r.error){err.textContent=r.error.message;return}
     rooms.push({...r.data,items:[]});closeSheet();openRoom(r.data.id)};
   input.onkeydown=e=>{if(e.key==="Enter")create()};
@@ -1028,23 +1039,49 @@ $("roomDD").append(roomDD);
 function drawProfile(){
   $("dname").value=ownerName(user.id);myCountry.code=user.user_metadata?.country;$("myEmail").value=user.email||"";$("meMsg").textContent="";
   const own=myRooms();
-  $("myRooms").replaceChildren(...own.map(r=>{
+  $("myRooms").replaceChildren(...own.map(r=>roomRow(r,own.length<2)));
+}
+const iconBtn=(path,label,fn,extra="")=>{const b=el("button",{type:"button",className:"iconBtn "+extra});b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;b.setAttribute("aria-label",label);b.onclick=fn;return b};
+const renameDate=r=>{const next=r.renamed_at?new Date(r.renamed_at).getTime()+30*864e5:0;return next>Date.now()?new Date(next).toLocaleDateString("en-GB",{day:"numeric",month:"long"}):""};
+function roomRow(r,only){
+  const row=el("div",{className:"roomRow"});
+  const plain=()=>{const wait=renameDate(r);
+    row.replaceChildren(el("b",{textContent:r.name}),
+      iconBtn(ICON.rename,"Rename "+r.name,()=>wait?tell("You can rename this Room again on "+wait+"."):edit(),wait?"off":""),
+      iconBtn(ICON.remove,"Delete "+r.name,()=>only?tell("You need at least one Room."):deleteRoom(r),only?"off":""))};
+  const edit=()=>{
     const input=el("input",{type:"text",value:r.name,maxLength:60});input.setAttribute("aria-label","Name of "+r.name);
-    const ok=el("button",{type:"button",textContent:"Rename"}),del=el("button",{type:"button",textContent:"Delete",disabled:own.length<2});
-    ok.onclick=async()=>{const name=input.value.trim();if(!name||name===r.name){input.value=r.name;return}
-      const res=await db.from("rooms").update({name}).eq("id",r.id).select().single();
+    const save=async()=>{const name=input.value.trim();if(!name||name===r.name)return plain();
+      const res=await db.from("rooms").update({name}).eq("id",r.id).select("name,renamed_at").single();
       if(res.error){say("Not saved: "+res.error.message);return}
-      r.name=name;roomDD.set();drawProfile();$("meMsg").textContent="Room renamed ✓"};
-    del.onclick=async()=>{
-      if(!del.classList.contains("sure")){del.classList.add("sure");del.textContent=r.items.length?"Delete "+count(r.items.length)+"?":"Sure?";setTimeout(()=>{del.classList.remove("sure");del.textContent="Delete"},4000);return}
-      del.disabled=true;await queue;
-      const paths=rows.filter(x=>x.room_id===r.id).map(x=>x.photo_path);
-      const res=await db.from("rooms").delete().eq("id",r.id);
-      if(res.error){say("Not deleted: "+res.error.message);del.disabled=false;return}
-      for(let i=0;i<paths.length;i+=100)await db.storage.from("photos").remove(paths.slice(i,i+100));
-      rooms=rooms.filter(x=>x.id!==r.id);rows=rows.filter(x=>x.room_id!==r.id);
-      if(viewing===r.id)viewing="";rebuild();roomDD.set();drawProfile()};
-    return el("div",{className:"roomRow"},input,ok,del)}));
+      r.name=res.data.name;r.renamed_at=res.data.renamed_at;cardsKey={};roomDD.set();drawProfile();$("meMsg").textContent="Room renamed ✓"};
+    input.onkeydown=e=>{if(e.key==="Enter")save();if(e.key==="Escape")plain()};
+    row.replaceChildren(input,iconBtn('<path d="M5 12.5l4.5 4.5L19 7.5"/>',"Save name",save,"ok"),iconBtn('<path d="M6 6l12 12M18 6L6 18"/>',"Cancel",plain));
+    input.focus();input.select();pop(row);tell("A Room can be renamed once every 30 days.")};
+  plain();return row;
+}
+const warn=text=>el("p",{className:"warn",textContent:text});
+const cancel=()=>{const b=el("button",{type:"button",className:"textBtn",textContent:"Cancel"});b.onclick=closeSheet;return b};
+function deleteRoom(r){
+  const go_=action("Delete forever",async()=>{go_.disabled=true;await queue;
+    const paths=rows.filter(x=>x.room_id===r.id).map(x=>x.photo_path);
+    const res=await db.from("rooms").delete().eq("id",r.id);
+    if(res.error){closeSheet();say("Not deleted: "+res.error.message);return}
+    for(let i=0;i<paths.length;i+=100)await db.storage.from("photos").remove(paths.slice(i,i+100));
+    rooms=rooms.filter(x=>x.id!==r.id);rows=rows.filter(x=>x.room_id!==r.id);
+    if(viewing===r.id)viewing="";cardsKey={};rebuild();roomDD.set();drawProfile();closeSheet();tell("Room deleted")},"danger");
+  sheet("Delete "+r.name+"?",warn("This permanently deletes the Room"+(r.items.length?" and its "+count(r.items.length):"")+". It can't be undone."),go_,cancel());
+}
+function deleteAccount(){
+  const go_=action("Delete forever",async()=>{go_.disabled=true;await queue;
+    try{
+      // photos first, while the account can still remove them
+      for(;;){const list=check(await db.storage.from("photos").list(user.id,{limit:100})).data;if(!list.length)break;
+        const gone=check(await db.storage.from("photos").remove(list.map(f=>user.id+"/"+f.name))).data;if(!gone?.length)throw new Error("photos could not be removed")}
+      check(await db.rpc("delete_my_account"));
+    }catch(e){closeSheet();say("Account not deleted: "+e.message);return}
+    closeSheet();await leave({scope:"local"});await load();tell("Your account was deleted.")},"danger");
+  sheet("Delete your account?",warn("This permanently deletes your account, all your Rooms, objects and photos. It can't be undone."),go_,cancel());
 }
 $("me").onsubmit=async e=>{e.preventDefault();
   const meta=await db.auth.updateUser({data:{country:myCountry.code}});if(!meta.error)user=meta.data.user;
@@ -1170,7 +1207,9 @@ let toastTimer,toastFrom;
   new MutationObserver(()=>{if(e.textContent===last)return;last=e.textContent;if(last&&e.offsetParent!==null)pop(e)}).observe(e,{childList:true,characterData:true,subtree:true});
 });
 document.addEventListener("click",e=>{const b=e.target.closest(".del,.roomRow button");if(b&&b.classList.contains("sure"))pop(b)});
-$("logout").onclick=async()=>{await queue;await db.auth.signOut();step(1);user=null;rid="";editing=false;editLabel();picked.clear();onM.clear();$("add").reset();clearPhoto();$("msg").textContent="";rebuild();account();go("home")};
+async function leave(options){await queue;await db.auth.signOut(options);step(1);user=null;rid="";editing=false;editLabel();picked.clear();onM.clear();$("add").reset();clearPhoto();$("msg").textContent="";rebuild();account();go("home")}
+$("logout").onclick=()=>leave();
+$("delAccount").onclick=deleteAccount;
 (async()=>{
   if(db){const{data}=await db.auth.getSession();user=data.session?.user||null}
   const q=new URLSearchParams(location.search);
