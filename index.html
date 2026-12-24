@@ -408,8 +408,10 @@ h1 b{font-weight:800}h1 span{font-weight:400}
 .create,#addCat{box-shadow:4px 4px 0 var(--line)}
 .primary i,#addCat i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#0b7a3b;font:800 1.1rem/1 var(--body);font-style:normal;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .primary:hover i,.primary:active i,#addCat:active i{transform:rotate(90deg)}
-.create::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:#fff5;transform:skewX(-20deg);animation:shine 3.5s infinite}
-@keyframes shine{0%,65%{left:-60px}100%{left:120%}}
+/* the shine is part of the button's own background, so it cannot spill past the rounded edge */
+.primary.create{background-image:linear-gradient(105deg,transparent 25%,#fff5 25% 75%,transparent 75%);background-size:60px 100%;background-repeat:no-repeat;background-position:-60px 0;animation:shine 3.5s infinite}
+@keyframes shine{0%,65%{background-position:-60px 0}100%{background-position:calc(100% + 60px) 0}}
+button,a,label,input{-webkit-tap-highlight-color:transparent}
 #edit{display:flex;align-items:center;gap:6px;background:#ff8a1f;color:#111;box-shadow:3px 3px 0 var(--line);transition:background-color .3s,color .3s,transform .15s}
 #edit[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 #addCat{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:4px;border:2px solid var(--line);border-radius:99px;padding:12px;font-weight:800;transition:transform .15s}
