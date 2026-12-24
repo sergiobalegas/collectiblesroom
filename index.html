@@ -1081,7 +1081,7 @@ function deleteRoom(r){
     for(let i=0;i<paths.length;i+=100)await db.storage.from("photos").remove(paths.slice(i,i+100));
     rooms=rooms.filter(x=>x.id!==r.id);rows=rows.filter(x=>x.room_id!==r.id);
     if(viewing===r.id)viewing="";cardsKey={};rebuild();roomDD.set();drawProfile();closeSheet();tell("Room deleted")},"danger");
-  sheet("Delete "+r.name+"?",warn("This permanently deletes the Room"+(r.items.length?" and its "+count(r.items.length):"")+"."),go_,cancel());
+  sheet("Delete "+r.name+"?",warn("This permanently deletes the Room"+(r.items.length?" and its "+count(r.items.length):"")+"."),cancel(),go_);
 }
 function deleteAccount(){
   const go_=action("Delete forever",async()=>{go_.disabled=true;await queue;
@@ -1092,7 +1092,7 @@ function deleteAccount(){
       check(await db.rpc("delete_my_account"));
     }catch(e){closeSheet();say("Account not deleted: "+e.message);return}
     closeSheet();await leave({scope:"local"});await load();tell("Your account was deleted.")},"danger");
-  sheet("Delete your account?",warn("This permanently deletes your account, all your Rooms, objects and photos."),go_,cancel());
+  sheet("Delete your account?",warn("This permanently deletes your account, all your Rooms, objects and photos."),cancel(),go_);
 }
 $("me").onsubmit=async e=>{e.preventDefault();
   const meta=await db.auth.updateUser({data:{country:myCountry.code}});if(!meta.error)user=meta.data.user;
