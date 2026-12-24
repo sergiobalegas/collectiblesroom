@@ -1053,7 +1053,7 @@ $("auth").onsubmit=async e=>{
 // after signing in: the logo builds itself, then opens onto your Rooms
 function splash(){
   const box=$("splash"),part=q=>box.querySelector(q),word=part(".word");
-  const SPEED=4; // 1 = normal; above 1 is slow motion
+  const SPEED=1; // 1 = normal; above 1 is slow motion
   if(calm)return{ready:Promise.resolve(),leave(){}};
   box.getAnimations({subtree:true}).forEach(a=>a.cancel());box.hidden=false;
   const run=(e,frames,delay,duration,easing="cubic-bezier(.2,.8,.2,1)")=>e.animate(frames,{delay:delay*SPEED,duration:duration*SPEED,easing,fill:"both"});
