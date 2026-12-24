@@ -810,7 +810,7 @@ function account(){
   roomDD.set();pills();
 }
 const loginLabel=()=>$("loginBtn").textContent="Log in";
-$("loginBtn").onclick=()=>{if(view!=="mine")go("mine");pop($("loginBtn"))};
+$("loginBtn").onclick=()=>{if(view!=="mine")go("mine");press($("loginBtn"))};
 document.querySelector("h1").onclick=()=>go("home");
 $("back").onclick=()=>go("explore");
 // room cards, their photos sliding by
@@ -934,9 +934,28 @@ $("me").onsubmit=async e=>{e.preventDefault();
   const name=$("dname").value.trim()||null,res=await db.from("profiles").update({display_name:name}).eq("user_id",user.id).select("user_id,display_name").single();
   if(!res.error){profiles=[...profiles.filter(p=>p.user_id!==user.id),res.data];cardsKey={}}
   $("meMsg").textContent=res.error?res.error.message:"Saved ✓"};
-$("switch").onclick=()=>{signup=!signup;$("cnameRow").hidden=!signup;$("authMsg").textContent="";
-  $("authBtn").textContent=signup?"Create account":"Log in";$("switch").textContent=signup?"I already have an account":"Create an account";
-  $("password").autocomplete=signup?"new-password":"current-password";pop($("authBtn"))};
+const press=e=>anim(e,[{transform:"scale(1)"},{transform:"scale(.86)"},{transform:"scale(1.06)"},{transform:"scale(1)"}],{duration:300,easing:"ease-out"});
+// the box grows or shrinks to fit, and what changed slides into place
+function glide(box,change){
+  const from=box.offsetHeight;change();const to=box.offsetHeight;
+  if(from!==to)anim(box,[{height:from+"px",overflow:"hidden"},{height:to+"px",overflow:"hidden"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"});
+}
+let switching=false;
+$("switch").onclick=()=>{
+  if(switching)return;
+  const flip=()=>{glide($("auth"),()=>{signup=!signup;$("cnameRow").hidden=!signup;$("authMsg").textContent="";
+      $("authBtn").textContent=signup?"Create account":"Log in";$("switch").textContent=signup?"I already have an account":"Create an account";
+      $("password").autocomplete=signup?"new-password":"current-password"});
+    if(signup)pop($("cnameRow"));switching=false};
+  const out=signup&&$("auth").offsetHeight&&anim($("cnameRow"),[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-20px) scale(.9)"}],{duration:170,easing:"ease-in",fill:"forwards"});
+  if(out){switching=true;out.onfinish=()=>{flip();out.cancel()}}else flip();
+};
+// any label or message that changes slides in the same way
+["authBtn","switch","authMsg","msg","meMsg","catMsg","note","roomName","share","shareRoom","edit","bulkN","bulkDel"].forEach(id=>{
+  const e=$(id);let last=e.textContent;
+  new MutationObserver(()=>{if(e.textContent===last)return;last=e.textContent;if(last&&e.offsetParent!==null)pop(e)}).observe(e,{childList:true,characterData:true,subtree:true});
+});
+document.addEventListener("click",e=>{const b=e.target.closest(".del,.roomRow button");if(b&&b.classList.contains("sure"))pop(b)});
 $("auth").onsubmit=async e=>{
   e.preventDefault();if(!db)return;
   const email=$("email").value.trim(),password=$("password").value,name=$("cname").value.trim();
