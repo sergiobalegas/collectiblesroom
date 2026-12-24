@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>collectiblesroom</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Figtree:wght@400;600;800&display=swap">
@@ -9,8 +11,6 @@
 /* Layout: sticky header with two views; category chips; shelves of specimen cards */
 :root{--bg:#fff;--surface:#fff;--ink:#111;--muted:#555;--line:#111;--accent:#2b3cff;--on:#fff;--brass:#111;
 --display:"Unbounded","Arial Black",sans-serif;--body:"Figtree",system-ui,sans-serif;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17122b;--surface:#221b3d;--ink:#fff;--muted:#c3bddd;--line:#fff;--accent:#8d98ff;--on:#111;--brass:#fff;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#17122b;--surface:#221b3d;--ink:#fff;--muted:#c3bddd;--line:#fff;--accent:#8d98ff;--on:#111;--brass:#fff;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body)}
 button,input,select{font:inherit;color:inherit}
@@ -31,6 +31,10 @@ input[type=email],input[type=password]{width:100%;font-size:16px;background:var(
 #note{text-align:center;font-weight:800;margin:0 0 8px}
 #note:empty{display:none}
 </style>
+<style>
+#loginBtn{border:2px solid var(--line);border-radius:99px;background:var(--ink);color:var(--bg);padding:8px 20px;font-weight:800;transition:transform .15s}
+h1{cursor:pointer}
+</style>
 </head>
 <body>
 <style>
@@ -44,7 +48,8 @@ main{max-width:960px;margin:auto;padding:16px}
 .note{color:var(--muted);font-size:.82rem;margin:0 0 12px}
 </style>
 <header><div class="bar"><h1 aria-label="collectiblesroom"><b>collectibles</b><span>room</span></h1>
-<div class="tabs" role="tablist"><button id="tG" role="tab" aria-selected="true">Gallery</button><button id="tM" role="tab" aria-selected="false">My collection</button></div></div></header>
+<button type="button" id="loginBtn" hidden>Log in</button>
+<div class="tabs" role="tablist" hidden><button id="tG" role="tab" aria-selected="true">Gallery</button><button id="tM" role="tab" aria-selected="false">My collection</button></div></div></header>
 <main>
 <p id="note" role="alert"></p>
 <style>
@@ -712,10 +717,14 @@ let signup=false;
 function account(){
   const mine=profiles.find(p=>p.user_id===user?.id);
   $("auth").hidden=!!user;$("app").hidden=!user;
+  document.querySelector(".tabs").hidden=!user;$("loginBtn").hidden=!!user;loginLabel();pills();
   $("who").textContent=mine?.collection_name||"";
   $("pickRow").hidden=profiles.length<2;
   pickDD.set(profiles.find(p=>p.user_id===only)?.user_id||"");
 }
+const loginLabel=()=>$("loginBtn").textContent=$("mine").hidden?"Log in":"← Gallery";
+$("loginBtn").onclick=()=>{tab($("mine").hidden);loginLabel();pop($("loginBtn"))};
+document.querySelector("h1").onclick=()=>{tab(false);if(!user)loginLabel()};
 // collection picker, same look as the category menu
 const pickDD=(()=>{
   const text=el("span"),btn=el("button",{type:"button",className:"ddBtn"},text),list=el("div",{className:"ddList",hidden:true}),box=el("div",{className:"dd"},btn,list);
@@ -746,7 +755,7 @@ $("auth").onsubmit=async e=>{
   $("authMsg").textContent="";$("password").value="";
   user=data.session.user;await load();
 };
-$("logout").onclick=async()=>{await queue;await db.auth.signOut();if(signup)$("switch").click();$("authMsg").textContent="";user=null;editing=false;editLabel();picked.clear();onM.clear();$("add").reset();clearPhoto();$("msg").textContent="";rebuild();account();render()};
+$("logout").onclick=async()=>{await queue;await db.auth.signOut();if(signup)$("switch").click();$("authMsg").textContent="";user=null;editing=false;editLabel();picked.clear();onM.clear();$("add").reset();clearPhoto();$("msg").textContent="";rebuild();tab(false);account();render()};
 $("share").onclick=async()=>{const url=location.origin+location.pathname+"?c="+user.id;
   try{await navigator.clipboard.writeText(url);$("share").textContent="Copied ✓"}catch{prompt("Your public link",url)}
   setTimeout(()=>$("share").textContent="Copy link",2000)};
