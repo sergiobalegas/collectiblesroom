@@ -21,6 +21,11 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* notifications: one balloon that fades and slides up from the bottom */
+#authMsg,#msg,#meMsg,#catMsg,#note{position:absolute!important;display:block!important;width:1px!important;height:1px!important;min-height:0!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 32px);bottom:calc(22px + env(safe-area-inset-bottom,0px));background:#111;color:#fff;padding:12px 20px;border-radius:18px;font-size:.9rem;font-weight:700;text-align:center;z-index:100;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .35s ease,transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
+.toast.show{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .4s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.toast{transform:none}}
 </style>
 <style>
 input[type=email],input[type=password]{width:100%;font-size:16px;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:11px}
@@ -1140,8 +1145,19 @@ async function enter(who){
   $("authMsg").textContent="";$("password").value="";$("cname").value="";$("roomFirst").value="";country.code="";
   user=who;rid="";await load();await intro.ready;step(1);go("mine");intro.leave();
 }
-// any label or message that changes slides in the same way
-["authMsg","msg","meMsg","catMsg","note","roomName","edit","bulkN","bulkDel"].forEach(id=>{
+// every message becomes a balloon; the original elements stay for screen readers
+let toastTimer,toastFrom;
+["authMsg","msg","meMsg","catMsg","note"].forEach(id=>{
+  const e=$(id);
+  new MutationObserver(()=>{
+    const t=$("toast"),text=e.textContent;
+    if(!text){if(toastFrom===id)t.classList.remove("show");return}
+    toastFrom=id;t.textContent=text;t.classList.add("show");
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),Math.max(2800,text.length*70));
+  }).observe(e,{childList:true,characterData:true,subtree:true});
+});
+// any label that changes slides in the same way
+["roomName","edit","bulkN","bulkDel"].forEach(id=>{
   const e=$(id);let last=e.textContent;
   new MutationObserver(()=>{if(e.textContent===last)return;last=e.textContent;if(last&&e.offsetParent!==null)pop(e)}).observe(e,{childList:true,characterData:true,subtree:true});
 });
@@ -1157,5 +1173,6 @@ $("logout").onclick=async()=>{await queue;await db.auth.signOut();step(1);user=n
   if(recovering&&user)newPassword();
 })();
 </script>
+<div class="toast" id="toast" aria-hidden="true"></div>
 </body>
 </html>
