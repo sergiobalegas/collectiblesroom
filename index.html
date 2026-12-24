@@ -5,8 +5,8 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="logo.svg">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <title>CollectiblesRoom · Show your collection to the world</title>
 <meta name="description" content="Photograph your collection, sort it into categories and share your Room. Browse collections of coins, stamps, cards, comics, figures and more.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Figtree:wght@400;600;800&display=swap">
@@ -86,7 +86,6 @@ h1{cursor:pointer}
 <style>
 .bar h1{display:flex;align-items:center}
 .bar h1 img{flex:none;width:34px;height:27px;margin-right:6px}
-.bar h1 span{color:#6a37e8}
 @media(max-width:420px){.bar h1 img{width:27px;height:21px;margin-right:4px}.bar{gap:6px;padding:12px 10px}.tabs button{padding:7px 7px}}
 @media(max-width:380px){.bar h1{font-size:.68rem}.tabs button{font-size:.76rem}}
 </style>
@@ -102,7 +101,7 @@ h1{font:400 1.6rem var(--display);margin:0}
 main{max-width:960px;margin:auto;padding:16px}
 .note{color:var(--muted);font-size:.82rem;margin:0 0 12px}
 </style>
-<header><div class="bar"><h1 aria-label="CollectiblesRoom"><img src="logo.svg" alt="" width="34" height="27"><b>Collectibles</b><span>Room</span></h1>
+<header><div class="bar"><h1 aria-label="CollectiblesRoom"><img src="logo.svg?v=3" alt="" width="34" height="27"><b>Collectibles</b><span>Room</span></h1>
 <button type="button" id="loginBtn" hidden>Log in</button>
 <div class="tabs" role="tablist" hidden><button id="tG" role="tab" aria-selected="true">Explore</button><button id="tM" role="tab" aria-selected="false">My Rooms</button><button id="tP" role="tab" aria-selected="false" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button></div></div></header>
 <main>
