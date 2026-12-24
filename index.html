@@ -809,8 +809,8 @@ function account(){
   document.querySelector(".tabs").hidden=!user;$("loginBtn").hidden=!!user;loginLabel();
   roomDD.set();pills();
 }
-const loginLabel=()=>$("loginBtn").textContent=view==="mine"?"← Rooms":"Log in";
-$("loginBtn").onclick=()=>{go(view==="mine"?"explore":"mine");pop($("loginBtn"))};
+const loginLabel=()=>$("loginBtn").textContent="Log in";
+$("loginBtn").onclick=()=>{if(view!=="mine")go("mine");pop($("loginBtn"))};
 document.querySelector("h1").onclick=()=>go("home");
 $("back").onclick=()=>go("explore");
 // room cards, their photos sliding by
