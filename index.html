@@ -108,8 +108,8 @@ h1{cursor:pointer}
 .lockup .right{transform:translateX(24px) rotate(18deg)}
 .lockup .front{transform-box:view-box;transform-origin:60px 52px}
 .lockup svg{position:relative;z-index:1}
-.word{white-space:nowrap}
-.word span{display:block;padding-left:8px;font:400 clamp(1.05rem,5.2vw,2rem) var(--display);letter-spacing:-.05em}
+.word{display:flex;justify-content:flex-end;overflow:hidden;white-space:nowrap}
+.word span{display:block;flex:none;padding-left:8px;font:400 clamp(1.05rem,5.2vw,2rem) var(--display);letter-spacing:-.05em}
 .word b{font-weight:800}
 </style>
 </head>
@@ -1061,12 +1061,11 @@ function splash(){
   [".left",".right"].forEach(q=>{const e=part(q),end=getComputedStyle(e).transform;
     run(e,[{opacity:0},{opacity:1}],240,1,"linear");
     run(e,[{transform:"none"},{transform:end}],250,450,"cubic-bezier(.3,1.4,.5,1)")});
-  // the name never moves: the logo starts big on top of it, then steps aside
-  const logo=part("svg");word.style.marginLeft="0";
-  const l=logo.getBoundingClientRect(),t=word.getBoundingClientRect(),cx=innerWidth/2;
-  const big=Math.max(1.8,2*(t.right-cx)/l.width*1.22),shift=cx-(l.left+l.width/2);
-  run(word,[{opacity:0},{opacity:1}],740,1,"linear"); // switched on while covered
-  const last=run(logo,[{transform:`translateX(${shift}px) scale(${big})`},{transform:"none"}],850,700,"cubic-bezier(.65,0,.25,1)");
+  // small logo; the name slides out from behind it, its end first
+  const half=part("svg").getBoundingClientRect().width/2;word.style.marginLeft=-half+"px";
+  const wide=half+word.firstElementChild.offsetWidth;
+  run(word,[{opacity:0},{opacity:1}],760,1,"linear");
+  const last=run(word,[{width:(half-8)+"px"},{width:wide+"px"}],780,700,"cubic-bezier(.6,0,.2,1)");
   return{ready:last.finished.then(()=>new Promise(r=>setTimeout(r,450*SPEED))),
     leave(){const out=run(box,[{opacity:1},{opacity:0}],0,260,"ease-in");out.onfinish=()=>{box.hidden=true;box.getAnimations({subtree:true}).forEach(a=>a.cancel())}}};
 }
