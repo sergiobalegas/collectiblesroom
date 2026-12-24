@@ -974,11 +974,12 @@ function buildHome(){
 const grid=(cls,kids)=>el("div",{className:"grid "+cls},...kids);
 function objectCard({room,item},n){
   const b=el("button",{type:"button",className:"card obj"},el("img",{src:item.img,alt:""}),el("b",{textContent:item.name}),el("small",{textContent:room.name}));
-  b.style.setProperty("--c",room.id===viewing?GREY:(catsOf(room).find(c=>c.name===item.cat)?.color||GREY));b.dataset.id="obj:"+item.id;
+  b.style.setProperty("--c",catsOf(room).find(c=>c.name===item.cat)?.color||GREY);b.dataset.id="obj:"+item.id;
   b.onclick=()=>{go("gallery",room.id);$("q").value=item.name;render()};return b}
 function ownerCard({id,name,list}){
   const c=el("div",{className:"owner"},el("b",{textContent:name}),el("span",{},...list.map(r=>{const b=el("button",{type:"button",textContent:r.name});b.onclick=()=>go("gallery",r.id);return b})));
   c.dataset.id="owner:"+id;return c}
+const plural=(n,word)=>n+" "+word+(n===1?"":"s");
 function buildExplore(){
   const term=plain($("rq").value.trim()),all=stocked(),has=t=>plain(t).includes(term);
   let sections,key;
@@ -991,9 +992,15 @@ function buildExplore(){
       ["Owners",owners.length,()=>el("div",{},...owners.map(ownerCard))]];
     key=JSON.stringify([term,signature(found),objects.map(o=>[o.item.id,o.item.name,o.room.name]),owners.map(o=>[o.name,o.list.map(r=>r.name)])]);
   }else{
+    const stampedRooms=all.filter(r=>r.stamps>0).sort((a,b)=>b.stamps-a.stamps).slice(0,6);
+    const loved=all.flatMap(room=>room.items.filter(i=>i.likes>0).map(item=>({room,item}))).sort((a,b)=>b.item.likes-a.item.likes).slice(0,6);
+    const rooms_=(title,list,note)=>[title,list.length,()=>grid("roomGrid",list.map((r,n)=>{const c=roomCard(r,n,title+":");if(note)c.querySelector("small").textContent=note(r);return c}))];
     const lists=[["Hottest",hottest(all).slice(0,6)],["Collectors",[...all].sort((a,b)=>b.items.length-a.items.length).slice(0,6)],["New",[...all].reverse().slice(0,6)]];
-    sections=lists.map(([t,l])=>[t,l.length,()=>grid("roomGrid",l.map((r,n)=>roomCard(r,n,t+":")))]);
-    key=JSON.stringify(lists.map(([t,l])=>[t,signature(l)]));
+    const[hot,...rest]=lists.map(([t,l])=>rooms_(t,l));
+    sections=[hot,rooms_("Stamped",stampedRooms,r=>plural(r.stamps,"Stamp")+" · "+count(r.items.length)),
+      ["Liked objects",loved.length,()=>grid("",loved.map((o,n)=>{const c=objectCard(o,n);c.querySelector("small").textContent=plural(o.item.likes,"like")+" · "+o.room.name;return c}))],
+      ...rest];
+    key=JSON.stringify([lists.map(([t,l])=>[t,signature(l)]),stampedRooms.map(r=>[r.stamps,signature([r])]),loved.map(o=>[o.item.id,o.item.likes,o.item.name,o.room.name])]);
   }
   if(key===cardsKey.explore)return;cardsKey.explore=key;
   $("found").replaceChildren(...sections.filter(s=>s[1]).flatMap(([title,,make])=>[el("h2",{textContent:title}),make()]));
