@@ -120,7 +120,7 @@ h1{cursor:pointer}
 .stars svg{width:18px;height:18px;fill:#fff;stroke:#111;stroke-width:2;stroke-linejoin:round}
 #gallery .account{display:grid;grid-template-columns:1fr auto 1fr}
 #gallery #back{justify-self:start}
-#gallery #shareRoom{justify-self:end}
+#gallery #stampRoom{justify-self:end}
 .account .stars{height:40px;border-radius:14px;font-size:1rem;background:#ffc92e;color:#111;padding:0 13px 0 11px}
 .likes{flex:none;display:grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border:2px solid #111;border-radius:99px;background:#fff;color:#111;font:800 .8rem var(--body)}
 .card figcaption{display:flex;align-items:center;gap:6px}
@@ -136,6 +136,16 @@ h1{cursor:pointer}
 #gallery #roomName{display:flex;align-items:center;min-height:40px;white-space:normal;text-align:center;overflow-wrap:anywhere}
 .stars{height:32px;border-radius:11px;font-size:.9rem}
 .stars svg{width:16px;height:16px}
+</style>
+<style>
+#roomShare{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;max-width:100%;border:0;background:none;padding:0}
+#roomShare svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#roomShare #roomName{min-height:0}
+.account .stars.on{transform:translate(2px,2px)}
+.account .stars.on svg{fill:#111}
+.card.likable{cursor:pointer}
+.card figcaption span.likes.on{background:#111;color:#fff}
+#roomDD .ddList button.shareIt{border-top:2px solid #eee;border-radius:0;margin-top:4px}
 </style>
 </head>
 <body>
@@ -180,7 +190,7 @@ h2 small{font:400 .8rem var(--body);color:var(--muted)}
 <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="rq" aria-label="Search Rooms, objects and owners" autocomplete="off"></div>
 <div id="found"></div>
 </section>
-<section id="gallery" hidden><div class="account"><button type="button" id="back" class="round" aria-label="Back to Rooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="title"><b id="roomName"></b></div><button type="button" id="shareRoom" class="stars shareBtn" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/></svg><b>0</b></button></div><div class="chips" id="chips"></div><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="q" aria-label="Search by name" autocomplete="off"></div><div id="shelves"></div></section>
+<section id="gallery" hidden><div class="account"><button type="button" id="back" class="round" aria-label="Back to Rooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="title"><button type="button" id="roomShare" aria-label="Share this Room"><b id="roomName"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M7 11H5v9h14v-9h-2"/></svg></button></div><button type="button" id="stampRoom" class="stars" aria-label="Stamp this Room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/></svg><b id="stampN">0</b></button></div><div class="chips" id="chips"></div><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="q" aria-label="Search by name" autocomplete="off"></div><div id="shelves"></div></section>
 <style>
 form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
 label{display:grid;gap:4px;font-weight:500;font-size:.9rem}
@@ -211,7 +221,7 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 <div id="help" hidden><button type="button" class="link" id="forgot">Forgot password?</button><button type="button" class="link" id="toNew">New here? Create account</button></div>
 </form>
 <div id="app" hidden>
-<div class="account"><div class="title"><div id="roomDD"></div></div><button type="button" id="share" class="stars shareBtn" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/></svg><b>0</b></button></div>
+<div class="account"><div class="title"><div id="roomDD"></div></div><span class="stars" title="Stamps received"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/></svg><b id="stampMine">0</b></span></div>
 <form id="add" novalidate>
 <div class="drop"><span id="hint" aria-hidden="true">+</span><img id="preview" alt="Selected photo" hidden>
 <input type="file" id="photo" accept="image/*,android/allowCamera" aria-label="Add photo"></div>
@@ -472,7 +482,7 @@ function rebuild(){
   const byRoom=new Map();
   rows.forEach(r=>{const l=byRoom.get(r.room_id)||[];l.push(r);byRoom.set(r.room_id,l)});
   rooms.forEach(room=>{const names=new Set(catsOf(room).map(c=>c.name));
-    room.items=(byRoom.get(room.id)||[]).map((r,i)=>({id:r.id,name:r.name,cat:names.has(r.cat)?r.cat:OTHERS,img:photoUrl(r.photo_path),path:r.photo_path,no:i+1}))});
+    room.items=(byRoom.get(room.id)||[]).map((r,i)=>({id:r.id,name:r.name,cat:names.has(r.cat)?r.cat:OTHERS,img:photoUrl(r.photo_path),path:r.photo_path,likes:r.likes||0,no:i+1}))});
   const own=myRooms();
   if(!own.some(r=>r.id===rid)){let last="";try{last=localStorage.room||""}catch{}rid=(own.find(r=>r.id===last)||own[0])?.id||""}
   const mine=roomOf(rid);
@@ -490,8 +500,13 @@ async function fetchAll(table,columns,order){
 async function load(){
   if(!db){say("Setup needed: fill in config.js");return}
   try{
-    [profiles,rooms,rows]=await Promise.all([fetchAll("profiles","user_id,display_name","user_id"),fetchAll("rooms","id,user_id,name,categories,created_at","created_at"),fetchAll("items","id,user_id,room_id,name,cat,photo_path,created_at","created_at")]);
-    if(user&&!myRooms().length)rooms.push(check(await db.from("rooms").insert({name:"My Room"}).select("id,user_id,name,categories,created_at").single()).data);
+    [profiles,rooms,rows]=await Promise.all([fetchAll("profiles","user_id,display_name","user_id"),fetchAll("rooms","id,user_id,name,categories,stamps,created_at","created_at"),fetchAll("items","id,user_id,room_id,name,cat,photo_path,likes,created_at","created_at")]);
+    liked=new Set();stamped="";
+    if(user){
+      (await fetchAll("likes","item_id","item_id")).forEach(x=>liked.add(x.item_id));
+      stamped=check(await db.from("stamps").select("room_id").eq("day",today())).data[0]?.room_id||"";
+    }
+    if(user&&!myRooms().length)rooms.push(check(await db.from("rooms").insert({name:"My Room"}).select("id,user_id,name,categories,stamps,created_at").single()).data);
     rebuild();account();buildHome();buildExplore();render();
   }catch(e){say("Could not load: "+e.message)}
 }
@@ -529,15 +544,38 @@ async function addItem(name,cat){
   try{
     const blob=await(await fetch(photo)).blob();
     check(await db.storage.from("photos").upload(path,blob,{contentType:"image/jpeg"}));
-    const r=await db.from("items").insert({name,cat,photo_path:path,room_id:room}).select("id,user_id,room_id,name,cat,photo_path,created_at").single();
+    const r=await db.from("items").insert({name,cat,photo_path:path,room_id:room}).select("id,user_id,room_id,name,cat,photo_path,likes,created_at").single();
     if(r.error){await db.storage.from("photos").remove([path]);throw r.error}
     await queue;rows.push(r.data);
-    const target=roomOf(room),item={id:r.data.id,name,cat,img:photoUrl(path),path,no:Math.max(0,...target.items.map(i=>i.no))+1};
+    const target=roomOf(room),item={id:r.data.id,name,cat,img:photoUrl(path),path,likes:0,no:Math.max(0,...target.items.map(i=>i.no))+1};
     target.items=[...target.items,item];
     if(room===rid){items=[...items,item];saved.set(item.id,item)}
     $("add").reset();clearPhoto();buildHome();render();$("msg").textContent="Added ✓";
   }catch(e){$("msg").textContent="Not added: "+e.message}
   busy=false;pop($("msg"));
+}
+let liked=new Set(),stamped="";
+const today=()=>new Date().toISOString().slice(0,10);
+let noteTimer;
+function tell(text){say(text);clearTimeout(noteTimer);noteTimer=setTimeout(()=>say(""),2600)}
+const bump=e=>anim(e,[{transform:"scale(1)"},{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:320,easing:"ease-out"});
+// one like per person on each object
+function likeItem(item){
+  if(!user){go("mine");return tell("Log in to like.")}
+  const row=rows.find(r=>r.id===item.id);if(!row||row.user_id===user.id)return tell("That one is yours.");
+  const on=!liked.has(item.id);on?liked.add(item.id):liked.delete(item.id);
+  row.likes=(row.likes||0)+(on?1:-1);item.likes=row.likes;render();
+  const bubble=$("shelves").querySelector(`[data-id="${item.id}"] .likes`);if(bubble)bump(bubble);
+  push(async()=>check(on?await db.from("likes").insert({item_id:item.id}):await db.from("likes").delete().eq("item_id",item.id)));
+}
+// one Stamp a day; tapping the same Room again takes it back
+function stampRoom(){
+  const room=roomOf(viewing);if(!room)return;
+  if(!user){go("mine");return tell("Log in to stamp a Room.")}
+  if(room.user_id===user.id)return tell("That Room is yours.");
+  if(stamped&&stamped!==room.id)return tell("You've used today's Stamp. Come back tomorrow.");
+  const on=!stamped;stamped=on?room.id:"";room.stamps=(room.stamps||0)+(on?1:-1);cardsKey={};render();bump($("stampRoom"));
+  push(async()=>check(on?await db.from("stamps").insert({room_id:room.id}):await db.from("stamps").delete().eq("room_id",room.id).eq("day",today())));
 }
 const picked=new Set(),onG=new Set(),onM=new Set();
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
@@ -545,8 +583,10 @@ const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(t
 function card(item,mine){
   const open=el("button",{type:"button",className:"open"},el("img",{src:item.img,alt:item.name}));
   open.onclick=()=>{$("zImg").src=item.img;$("zImg").alt=item.name;$("zName").textContent=item.name;$("zoom").showModal();anim($("zoom"),[{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"none"}])};
-  const f=el("figure",{className:"card"},open,el("figcaption",{},el("div",{className:"info"},el("b",{textContent:item.name}),el("span",{textContent:"No. "+String(item.no).padStart(3,"0")+(mine?" · "+item.cat:"")})),el("span",{className:"likes",textContent:"0",title:"Rating"})));
+  const f=el("figure",{className:"card"},open,el("figcaption",{},el("div",{className:"info"},el("b",{textContent:item.name}),el("span",{textContent:"No. "+String(item.no).padStart(3,"0")+(mine?" · "+item.cat:"")})),el("span",{className:"likes"+(!mine&&liked.has(item.id)?" on":""),textContent:item.likes||0,title:"Likes"})));
   paint(f,item.cat);f.dataset.id=item.id;f.dataset.catColor=item.cat;
+  if(!mine){f.tabIndex=0;f.setAttribute("aria-label","Like "+item.name);f.classList.add("likable");
+    f.onclick=e=>{if(!e.target.closest(".open"))likeItem(item)};f.onkeydown=e=>{if(e.key==="Enter"&&e.target===f)likeItem(item)}}
   if(mine){const on=picked.has(item.id),t=el("button",{type:"button",className:"tick",textContent:"✓"});
     t.setAttribute("aria-pressed",on);t.setAttribute("aria-label","Select "+item.name);f.classList.toggle("picked",on);
     t.onclick=()=>{picked.has(item.id)?picked.delete(item.id):picked.add(item.id);render();pop($("bulkN"))};f.append(t)}
@@ -577,7 +617,9 @@ function flip(box,fn){
   box.querySelectorAll("[data-id]").forEach(c=>{const a=old.get(c.dataset.id),b=c.getBoundingClientRect();
     if(!a||!a.width)pop(c,n++);else if(a.x!==b.x||a.y!==b.y)anim(c,[{transform:`translate(${a.x-b.x}px,${a.y-b.y}px)`},{transform:"none"}])});
 }
-function render(){flip($("gallery"),()=>flip($("mine"),draw));$("roomName").textContent=roomOf(viewing)?.name||"";pills()}
+function render(){flip($("gallery"),()=>flip($("mine"),draw));$("roomName").textContent=roomOf(viewing)?.name||"";
+  $("stampN").textContent=roomOf(viewing)?.stamps||0;$("stampMine").textContent=roomOf(rid)?.stamps||0;
+  $("stampRoom").classList.toggle("on",stamped===viewing);$("stampRoom").setAttribute("aria-pressed",stamped===viewing);pills()}
 // multi-select chips: nothing selected means everything
 function chips(box,on,used){
   const key=used.map(c=>c+colorOf(c)).join("|");
@@ -895,7 +937,7 @@ const stocked=()=>rooms.map(r=>r.id===rid?{...r,items}:r).filter(r=>r.items?.len
 function hottest(list){
   const since=Date.now()-7*864e5,score=new Map(list.map(r=>{const t=rows.filter(x=>x.room_id===r.id).map(x=>Date.parse(x.created_at));
     return[r.id,[t.filter(v=>v>since).length,Math.max(0,...t)]]}));
-  return[...list].sort((a,b)=>score.get(b.id)[0]-score.get(a.id)[0]||score.get(b.id)[1]-score.get(a.id)[1]);
+  return[...list].sort((a,b)=>(b.stamps||0)-(a.stamps||0)||score.get(b.id)[0]-score.get(a.id)[0]||score.get(b.id)[1]-score.get(a.id)[1]);
 }
 const signature=l=>l.map(r=>[r.id,r.name,r.items.length,r.items.slice(-6).map(i=>i.id)]);
 function buildHome(){
@@ -939,13 +981,12 @@ if(!calm){let turn=0;setInterval(()=>{if((view!=="home"&&view!=="explore")||docu
     c.dataset.at=(+c.dataset.at+1)%t.children.length;t.style.transform=`translateX(-${c.dataset.at*100}%)`})},900)}
 $("heroBtn").onclick=()=>go("explore");
 // sharing uses the phone's share menu, or copies the link
-async function share(id,button){
+async function share(id){
   const url=location.origin+location.pathname+"?r="+id;
   if(navigator.share){try{await navigator.share({title:roomOf(id).name,url});return}catch(e){if(e.name==="AbortError")return}}
-  try{await navigator.clipboard.writeText(url);button.classList.add("copied");button.setAttribute("aria-label","Link copied")}catch{prompt("Public link",url)}
-  pop(button);setTimeout(()=>{button.classList.remove("copied");button.setAttribute("aria-label","Share")},2000);
+  try{await navigator.clipboard.writeText(url);tell("Link copied ✓")}catch{prompt("Public link",url)}
 }
-$("share").onclick=()=>share(rid,$("share"));$("shareRoom").onclick=()=>share(viewing,$("shareRoom"));
+$("roomShare").onclick=()=>share(viewing);$("stampRoom").onclick=stampRoom;
 function openRoom(id){
   if(renaming)commitRename();
   remember(id);editing=false;coloring="";editLabel();picked.clear();onM.clear();$("mq").value="";$("msg").textContent="";$("catMsg").textContent="";
@@ -956,7 +997,7 @@ function newRoom(){
   const create=async()=>{const name=input.value.trim();
     if(!name){err.textContent="Write a name.";return}
     err.textContent="";await queue;
-    const r=await db.from("rooms").insert({name}).select("id,user_id,name,categories,created_at").single();
+    const r=await db.from("rooms").insert({name}).select("id,user_id,name,categories,stamps,created_at").single();
     if(r.error){err.textContent=r.error.message;return}
     rooms.push({...r.data,items:[]});closeSheet();openRoom(r.data.id)};
   input.onkeydown=e=>{if(e.key==="Enter")create()};
@@ -971,7 +1012,7 @@ const roomDD=(()=>{
   btn.onclick=()=>{
     if(!list.hidden)return box.close();
     const make=(label,fn,extra={})=>{const o=el("button",{type:"button",textContent:label,...extra});o.onclick=()=>{box.close();fn()};return o};
-    list.replaceChildren(...myRooms().map(r=>{const o=make(r.name,()=>openRoom(r.id));o.setAttribute("aria-selected",r.id===rid);return o}),make("+ Add new Room",newRoom,{className:"new"}));
+    list.replaceChildren(...myRooms().map(r=>{const o=make(r.name,()=>openRoom(r.id));o.setAttribute("aria-selected",r.id===rid);return o}),make("Share this Room",()=>share(rid),{className:"shareIt"}),make("+ Add new Room",newRoom,{className:"new"}));
     list.hidden=false;btn.setAttribute("aria-expanded",true);anim(list,[{opacity:0,transform:"scaleY(.6)"},{opacity:1,transform:"none"}],{duration:200});
   };
   return box;
@@ -1100,7 +1141,7 @@ async function enter(who){
   user=who;rid="";await load();await intro.ready;step(1);go("mine");intro.leave();
 }
 // any label or message that changes slides in the same way
-["authMsg","msg","meMsg","catMsg","note","roomName","share","shareRoom","edit","bulkN","bulkDel"].forEach(id=>{
+["authMsg","msg","meMsg","catMsg","note","roomName","edit","bulkN","bulkDel"].forEach(id=>{
   const e=$(id);let last=e.textContent;
   new MutationObserver(()=>{if(e.textContent===last)return;last=e.textContent;if(last&&e.offsetParent!==null)pop(e)}).observe(e,{childList:true,characterData:true,subtree:true});
 });
