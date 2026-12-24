@@ -89,6 +89,13 @@ h1{cursor:pointer}
 @media(max-width:420px){.bar h1 img{width:27px;height:21px;margin-right:4px}.bar{gap:6px;padding:12px 10px}.tabs button{padding:7px 7px}}
 @media(max-width:380px){.bar h1{font-size:.68rem}.tabs button{font-size:.76rem}}
 </style>
+<style>
+.step{display:grid;gap:12px}
+.hello{margin:0;text-align:center;font-weight:800}
+.hello small{display:block;font-weight:400;color:var(--muted);overflow-wrap:anywhere}
+.field .ddList.inline{position:static;max-height:200px}
+.ddList.inline button:hover,.ddList.inline button:focus-visible{background:#eee}
+</style>
 </head>
 <body>
 <style>
@@ -146,11 +153,18 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 </style>
 <section id="mine" hidden>
 <form id="auth" novalidate>
-<label id="cnameRow" hidden>Room Name<input type="text" id="cname" maxlength="60" autocomplete="off"></label>
+<div id="step1" class="step">
 <label>Email<input type="email" id="email" autocomplete="username"></label>
 <label>Password<input type="password" id="password" autocomplete="current-password"></label>
-<button class="primary" id="authBtn">Log in</button>
-<button type="button" class="link" id="switch">Create an account</button>
+<button class="primary" id="authBtn">Continue</button>
+</div>
+<div id="step2" class="step" hidden>
+<p class="hello">New here? Tell us about you.<small id="newEmail"></small></p>
+<label>Your name (shown to everyone)<input type="text" id="cname" maxlength="40" autocomplete="nickname"></label>
+<div class="field" id="countryBox"></div>
+<button class="primary create" id="createBtn">Create account</button>
+<button type="button" class="link" id="switch">← I already have an account</button>
+</div>
 <p id="authMsg" role="status"></p>
 </form>
 <div id="app" hidden>
@@ -172,7 +186,7 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 </section>
 <section id="profile" hidden>
 <form id="me" novalidate><label>Public name (shown to everyone)<input type="text" id="dname" maxlength="40" autocomplete="nickname"></label>
-<label>Email<input type="email" id="myEmail" readonly></label><button class="primary">Save</button><p id="meMsg" role="status"></p></form>
+<div class="field" id="myCountryBox"></div><label>Email<input type="email" id="myEmail" readonly></label><button class="primary">Save</button><p id="meMsg" role="status"></p></form>
 <h2>Your Rooms</h2><div id="myRooms"></div>
 <button type="button" id="logout">Log out</button>
 </section>
@@ -910,7 +924,7 @@ const roomDD=(()=>{
 $("roomDD").append(roomDD);
 // profile
 function drawProfile(){
-  $("dname").value=ownerName(user.id);$("myEmail").value=user.email||"";$("meMsg").textContent="";
+  $("dname").value=ownerName(user.id);myCountry.code=user.user_metadata?.country;$("myEmail").value=user.email||"";$("meMsg").textContent="";
   const own=myRooms();
   $("myRooms").replaceChildren(...own.map(r=>{
     const input=el("input",{type:"text",value:r.name,maxLength:60});input.setAttribute("aria-label","Name of "+r.name);
@@ -931,6 +945,7 @@ function drawProfile(){
     return el("div",{className:"roomRow"},input,ok,del)}));
 }
 $("me").onsubmit=async e=>{e.preventDefault();
+  const meta=await db.auth.updateUser({data:{country:myCountry.code}});if(!meta.error)user=meta.data.user;
   const name=$("dname").value.trim()||null,res=await db.from("profiles").update({display_name:name}).eq("user_id",user.id).select("user_id,display_name").single();
   if(!res.error){profiles=[...profiles.filter(p=>p.user_id!==user.id),res.data];cardsKey={}}
   $("meMsg").textContent=res.error?res.error.message:"Saved ✓"};
@@ -940,35 +955,63 @@ function glide(box,change){
   const from=box.offsetHeight;change();const to=box.offsetHeight;
   if(from!==to)anim(box,[{height:from+"px",overflow:"hidden"},{height:to+"px",overflow:"hidden"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"});
 }
-let switching=false;
-$("switch").onclick=()=>{
-  if(switching)return;
-  const flip=()=>{glide($("auth"),()=>{signup=!signup;$("cnameRow").hidden=!signup;$("authMsg").textContent="";
-      $("authBtn").textContent=signup?"Create account":"Log in";$("switch").textContent=signup?"I already have an account":"Create an account";
-      $("password").autocomplete=signup?"new-password":"current-password"});
-    if(signup)pop($("cnameRow"));switching=false};
-  const out=signup&&$("auth").offsetHeight&&anim($("cnameRow"),[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-20px) scale(.9)"}],{duration:170,easing:"ease-in",fill:"forwards"});
-  if(out){switching=true;out.onfinish=()=>{flip();out.cancel()}}else flip();
+// countries, typed to filter
+const names=new Intl.DisplayNames(["en"],{type:"region"});
+const COUNTRIES="AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW".split(" ").map(code=>({code,name:names.of(code)})).sort((a,b)=>a.name.localeCompare(b.name));
+function countryField(box){
+  const input=el("input",{type:"text",autocomplete:"off"}),list=el("div",{className:"ddList inline",hidden:true});
+  input.setAttribute("aria-label","Country");input.id=box.id+"Input";
+  box.append(el("span",{textContent:"Country"}),input,list);
+  const show=()=>{const term=plain(input.value.trim()),hit=COUNTRIES.filter(c=>plain(c.name).includes(term)).sort((a,b)=>plain(b.name).startsWith(term)-plain(a.name).startsWith(term));
+    const opening=list.hidden;
+    glide(box.closest("form"),()=>{list.replaceChildren(...hit.map(c=>{const b=el("button",{type:"button",textContent:c.name});b.onclick=()=>{input.value=c.name;close()};return b}));list.hidden=!hit.length});
+    if(opening)pop(list)};
+  const close=()=>glide(box.closest("form"),()=>list.hidden=true);
+  input.onfocus=()=>{input.select();show()};input.oninput=show;
+  input.onkeydown=e=>{if(e.key==="Enter"&&!list.hidden&&list.firstChild){e.preventDefault();list.firstChild.click()}if(e.key==="Escape")close()};
+  box.addEventListener("focusout",e=>{if(!box.contains(e.relatedTarget))setTimeout(()=>{if(!box.contains(document.activeElement))close()},200)});
+  return{get code(){return COUNTRIES.find(c=>plain(c.name)===plain(input.value.trim()))?.code||""},set code(v){input.value=COUNTRIES.find(c=>c.code===v)?.name||"";list.hidden=true}};
+}
+const country=countryField($("countryBox")),myCountry=countryField($("myCountryBox"));
+function step(n,message=""){
+  glide($("auth"),()=>{$("step1").hidden=n!==1;$("step2").hidden=n!==2;$("authMsg").textContent=message});
+  signup=n===2;$("newEmail").textContent=$("email").value.trim();
+  [...$("step"+n).children].forEach(pop);
+}
+$("switch").onclick=()=>step(1);
+$("auth").onsubmit=async e=>{
+  e.preventDefault();if(!db||busy)return;
+  const email=$("email").value.trim(),password=$("password").value,say=t=>{$("authMsg").textContent=t};
+  if(!signup){
+    if(!email||!password)return say(!email?"Write your email.":"Write your password.");
+    say("One moment…");
+    const{data,error}=await db.auth.signInWithPassword({email,password});
+    if(!error)return enter(data.session.user);
+    if(!/invalid login/i.test(error.message))return say(error.message);
+    // no match: either a new person or a wrong password
+    if(password.length<8)return say("Wrong password. New here? Use at least 8 characters.");
+    return step(2);
+  }
+  const name=$("cname").value.trim(),code=country.code;
+  if(!name||!code)return say(!name?"Write your name.":"Choose your country.");
+  say("One moment…");
+  const{data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name,country:code}}});
+  if(error?/already registered/i.test(error.message):data.user?.identities?.length===0)return step(1,"That email already has an account. Check the password.");
+  if(error)return say(error.message);
+  if(!data.session)return say("Check your email to confirm, then log in.");
+  enter(data.session.user);
 };
+async function enter(who){
+  $("authMsg").textContent="";$("password").value="";$("cname").value="";country.code="";
+  user=who;rid="";await load();step(1);go("mine");
+}
 // any label or message that changes slides in the same way
-["authBtn","switch","authMsg","msg","meMsg","catMsg","note","roomName","share","shareRoom","edit","bulkN","bulkDel"].forEach(id=>{
+["authMsg","msg","meMsg","catMsg","note","roomName","share","shareRoom","edit","bulkN","bulkDel"].forEach(id=>{
   const e=$(id);let last=e.textContent;
   new MutationObserver(()=>{if(e.textContent===last)return;last=e.textContent;if(last&&e.offsetParent!==null)pop(e)}).observe(e,{childList:true,characterData:true,subtree:true});
 });
 document.addEventListener("click",e=>{const b=e.target.closest(".del,.roomRow button");if(b&&b.classList.contains("sure"))pop(b)});
-$("auth").onsubmit=async e=>{
-  e.preventDefault();if(!db)return;
-  const email=$("email").value.trim(),password=$("password").value,name=$("cname").value.trim();
-  const bad=signup&&!name?"Name your Room.":!email?"Write your email.":password.length<8&&signup?"Use at least 8 characters.":!password?"Write your password.":"";
-  if(bad){$("authMsg").textContent=bad;return}
-  $("authMsg").textContent="One moment…";
-  const{data,error}=signup?await db.auth.signUp({email,password,options:{data:{collection_name:name}}}):await db.auth.signInWithPassword({email,password});
-  if(error){$("authMsg").textContent=error.message;return}
-  if(!data.session){$("authMsg").textContent="Check your email to confirm, then log in.";return}
-  $("authMsg").textContent="";$("password").value="";
-  user=data.session.user;rid="";await load();go("mine");
-};
-$("logout").onclick=async()=>{await queue;await db.auth.signOut();if(signup)$("switch").click();$("authMsg").textContent="";user=null;rid="";editing=false;editLabel();picked.clear();onM.clear();$("add").reset();clearPhoto();$("msg").textContent="";rebuild();account();go("home")};
+$("logout").onclick=async()=>{await queue;await db.auth.signOut();step(1);user=null;rid="";editing=false;editLabel();picked.clear();onM.clear();$("add").reset();clearPhoto();$("msg").textContent="";rebuild();account();go("home")};
 (async()=>{
   if(db){const{data}=await db.auth.getSession();user=data.session?.user||null}
   const q=new URLSearchParams(location.search);
