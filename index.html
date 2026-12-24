@@ -99,6 +99,18 @@ h1{cursor:pointer}
 <style>
 #help{display:grid;justify-items:center;margin-top:-6px}
 </style>
+<style>
+#splash{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.lockup{display:flex;align-items:center}
+.lockup svg{width:clamp(72px,22vw,130px);flex:none;overflow:visible}
+.lockup .side{transform-box:view-box;transform-origin:60px 58px}
+.lockup .left{transform:translateX(-24px) rotate(-18deg)}
+.lockup .right{transform:translateX(24px) rotate(18deg)}
+.lockup .front{transform-box:view-box;transform-origin:60px 52px}
+.word{overflow:hidden;white-space:nowrap}
+.word span{display:block;padding-left:8px;font:400 clamp(1.05rem,5.2vw,2rem) var(--display);letter-spacing:-.05em}
+.word b{font-weight:800}
+</style>
 </head>
 <body>
 <style>
@@ -196,6 +208,16 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 <button type="button" id="logout">Log out</button>
 </section>
 </main>
+<div id="splash" hidden aria-hidden="true"><div class="lockup">
+<svg viewBox="-4 0 128 108">
+<g stroke="#fff" stroke-width="3.5">
+<rect class="side left" x="35" y="20" width="50" height="76" rx="8" fill="#14c38e"/>
+<rect class="side right" x="35" y="20" width="50" height="76" rx="8" fill="#ff6b35"/>
+</g>
+<g class="front"><rect x="31" y="6" width="58" height="92" rx="8" fill="#6c3df4" stroke="#fff" stroke-width="3.5"/>
+<path d="M43 86V47a17 17 0 0 1 34 0v39z" fill="#ffc92e"/>
+<path d="M60 39c2 12 4 14 14 17c-10 3-12 5-14 17c-2-12-4-14-14-17c10-3 12-5 14-17z" fill="#24115e"/></g>
+</svg><div class="word"><span><b>Collectibles</b>Room</span></div></div></div>
 <footer>© <span id="year">2026</span> <span class="brand"><b>Collectibles</b>Room</span>. All rights reserved.</footer>
 <div id="bulk" hidden><b id="bulkN" role="status"></b><button type="button" id="bulkCancel">Cancel</button><button type="button" id="bulkDel">Delete</button></div>
 <style>
@@ -1027,9 +1049,26 @@ $("auth").onsubmit=async e=>{
   if(!data.session)return say("Check your email to confirm, then log in.");
   enter(data.session.user);
 };
+// after signing in: the logo builds itself, then opens onto your Rooms
+function splash(){
+  const box=$("splash"),part=q=>box.querySelector(q),word=part(".word");
+  if(calm)return{ready:Promise.resolve(),leave(){}};
+  box.getAnimations({subtree:true}).forEach(a=>a.cancel());box.hidden=false;
+  const run=(e,frames,delay,duration,easing="cubic-bezier(.2,.8,.2,1)")=>e.animate(frames,{delay,duration,easing,fill:"both"});
+  run(part(".front"),[{opacity:0,transform:"scale(.8)"},{opacity:1,transform:"none"}],0,220);
+  [".left",".right"].forEach(q=>{const e=part(q),end=getComputedStyle(e).transform;
+    run(e,[{opacity:0},{opacity:1}],240,1,"linear");
+    run(e,[{transform:"none"},{transform:end}],250,450,"cubic-bezier(.3,1.4,.5,1)")});
+  // the name widens from nothing, pushing the cards to the left
+  const wide=word.scrollWidth;
+  const last=run(word,[{width:"0px"},{width:wide+"px"}],780,600,"cubic-bezier(.6,0,.2,1)");
+  return{ready:last.finished.then(()=>new Promise(r=>setTimeout(r,450))),
+    leave(){const out=run(box,[{opacity:1},{opacity:0}],0,260,"ease-in");out.onfinish=()=>{box.hidden=true;box.getAnimations({subtree:true}).forEach(a=>a.cancel())}}};
+}
 async function enter(who){
+  const intro=splash();
   $("authMsg").textContent="";$("password").value="";$("cname").value="";$("roomFirst").value="";country.code="";
-  user=who;rid="";await load();step(1);go("mine");
+  user=who;rid="";await load();await intro.ready;step(1);go("mine");intro.leave();
 }
 // any label or message that changes slides in the same way
 ["authMsg","msg","meMsg","catMsg","note","roomName","share","shareRoom","edit","bulkN","bulkDel"].forEach(id=>{
