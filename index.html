@@ -150,7 +150,6 @@ h1{cursor:pointer}
 .account .stars.on svg{fill:#111}
 .card.likable{cursor:pointer}
 .card figcaption span.likes.on{background:#111;color:#fff}
-#roomDD .ddList button.shareIt{border-top:2px solid #eee;border-radius:0;margin-top:4px}
 </style>
 </head>
 <body>
@@ -226,7 +225,7 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 <div id="help" hidden><button type="button" class="link" id="forgot">Forgot password?</button><button type="button" class="link" id="toNew">New here? Create account</button></div>
 </form>
 <div id="app" hidden>
-<div class="account"><div class="title"><div id="roomDD"></div></div><span class="stars" title="Stamps received"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/></svg><b id="stampMine">0</b></span></div>
+<div class="account"><div class="title"><div id="roomDD"></div></div><button type="button" id="mineShare" class="round" aria-label="Share this Room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M7 11H5v9h14v-9h-2"/></svg></button><span class="stars" title="Stamps received"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/></svg><b id="stampMine">0</b></span></div>
 <form id="add" novalidate>
 <div class="drop"><span id="hint" aria-hidden="true">+</span><img id="preview" alt="Selected photo" hidden>
 <input type="file" id="photo" accept="image/*,android/allowCamera" aria-label="Add photo"></div>
@@ -991,7 +990,7 @@ async function share(id){
   if(navigator.share){try{await navigator.share({title:roomOf(id).name,url});return}catch(e){if(e.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(url);tell("Link copied ✓")}catch{prompt("Public link",url)}
 }
-$("roomShare").onclick=()=>share(viewing);$("stampRoom").onclick=stampRoom;
+$("roomShare").onclick=()=>share(viewing);$("mineShare").onclick=()=>share(rid);$("stampRoom").onclick=stampRoom;
 function openRoom(id){
   if(renaming)commitRename();
   remember(id);editing=false;coloring="";editLabel();picked.clear();onM.clear();$("mq").value="";$("msg").textContent="";$("catMsg").textContent="";
@@ -1017,7 +1016,7 @@ const roomDD=(()=>{
   btn.onclick=()=>{
     if(!list.hidden)return box.close();
     const make=(label,fn,extra={})=>{const o=el("button",{type:"button",textContent:label,...extra});o.onclick=()=>{box.close();fn()};return o};
-    list.replaceChildren(...myRooms().map(r=>{const o=make(r.name,()=>openRoom(r.id));o.setAttribute("aria-selected",r.id===rid);return o}),make("Share this Room",()=>share(rid),{className:"shareIt"}),make("+ Add new Room",newRoom,{className:"new"}));
+    list.replaceChildren(...myRooms().map(r=>{const o=make(r.name,()=>openRoom(r.id));o.setAttribute("aria-selected",r.id===rid);return o}),make("+ Add new Room",newRoom,{className:"new"}));
     list.hidden=false;btn.setAttribute("aria-expanded",true);anim(list,[{opacity:0,transform:"scaleY(.6)"},{opacity:1,transform:"none"}],{duration:200});
   };
   return box;
