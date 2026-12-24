@@ -107,8 +107,9 @@ h1{cursor:pointer}
 .lockup .left{transform:translateX(-24px) rotate(-18deg)}
 .lockup .right{transform:translateX(24px) rotate(18deg)}
 .lockup .front{transform-box:view-box;transform-origin:60px 52px}
-.word{overflow:hidden;white-space:nowrap}
-.word span{display:block;padding-left:8px;font:400 clamp(1.05rem,5.2vw,2rem) var(--display);letter-spacing:-.05em}
+.lockup svg{position:relative;z-index:1}
+.word{display:flex;justify-content:flex-end;overflow:hidden;white-space:nowrap}
+.word span{display:block;flex:none;padding-left:8px;font:400 clamp(1.05rem,5.2vw,2rem) var(--display);letter-spacing:-.05em}
 .word b{font-weight:800}
 </style>
 </head>
@@ -1052,17 +1053,20 @@ $("auth").onsubmit=async e=>{
 // after signing in: the logo builds itself, then opens onto your Rooms
 function splash(){
   const box=$("splash"),part=q=>box.querySelector(q),word=part(".word");
+  const SPEED=4; // 1 = normal; above 1 is slow motion
   if(calm)return{ready:Promise.resolve(),leave(){}};
   box.getAnimations({subtree:true}).forEach(a=>a.cancel());box.hidden=false;
-  const run=(e,frames,delay,duration,easing="cubic-bezier(.2,.8,.2,1)")=>e.animate(frames,{delay,duration,easing,fill:"both"});
+  const run=(e,frames,delay,duration,easing="cubic-bezier(.2,.8,.2,1)")=>e.animate(frames,{delay:delay*SPEED,duration:duration*SPEED,easing,fill:"both"});
   run(part(".front"),[{opacity:0,transform:"scale(.8)"},{opacity:1,transform:"none"}],0,220);
   [".left",".right"].forEach(q=>{const e=part(q),end=getComputedStyle(e).transform;
     run(e,[{opacity:0},{opacity:1}],240,1,"linear");
     run(e,[{transform:"none"},{transform:end}],250,450,"cubic-bezier(.3,1.4,.5,1)")});
   // the name widens from nothing, pushing the cards to the left
-  const wide=word.scrollWidth;
-  const last=run(word,[{width:"0px"},{width:wide+"px"}],780,600,"cubic-bezier(.6,0,.2,1)");
-  return{ready:last.finished.then(()=>new Promise(r=>setTimeout(r,450))),
+  const half=part("svg").getBoundingClientRect().width/2;word.style.marginLeft=-half+"px";
+  const wide=half+word.firstElementChild.offsetWidth;
+  run(word,[{opacity:0},{opacity:1}],760,1,"linear");
+  const last=run(word,[{width:(half-8)+"px"},{width:wide+"px"}],780,600,"cubic-bezier(.6,0,.2,1)");
+  return{ready:last.finished.then(()=>new Promise(r=>setTimeout(r,450*SPEED))),
     leave(){const out=run(box,[{opacity:1},{opacity:0}],0,260,"ease-in");out.onfinish=()=>{box.hidden=true;box.getAnimations({subtree:true}).forEach(a=>a.cancel())}}};
 }
 async function enter(who){
