@@ -96,6 +96,9 @@ h1{cursor:pointer}
 .field .ddList.inline{position:static;max-height:200px}
 .ddList.inline button:hover,.ddList.inline button:focus-visible{background:#eee}
 </style>
+<style>
+#help{display:grid;justify-items:center;margin-top:-6px}
+</style>
 </head>
 <body>
 <style>
@@ -159,13 +162,15 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 <button class="primary" id="authBtn">Continue</button>
 </div>
 <div id="step2" class="step" hidden>
-<p class="hello">New here? Tell us about you.<small id="newEmail"></small></p>
+<p class="hello">Tell us about you.<small id="newEmail"></small></p>
 <label>Your name (shown to everyone)<input type="text" id="cname" maxlength="40" autocomplete="nickname"></label>
 <div class="field" id="countryBox"></div>
+<label>First Room Name (optional)<input type="text" id="roomFirst" maxlength="60" autocomplete="off"></label>
 <button class="primary create" id="createBtn">Create account</button>
-<button type="button" class="link" id="switch">← I already have an account</button>
+<button type="button" class="link" id="switch">← Back</button>
 </div>
 <p id="authMsg" role="status"></p>
+<div id="help" hidden><button type="button" class="link" id="forgot">Forgot password?</button><button type="button" class="link" id="toNew">New here? Create account</button></div>
 </form>
 <div id="app" hidden>
 <div class="account"><div id="roomDD"></div><button type="button" id="share" class="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M7 11H5v9h14v-9h-2"/></svg><span>Share</span></button></div>
@@ -404,7 +409,9 @@ const paint=(e,n)=>{e.style.setProperty("--c",colorOf(n));e.style.setProperty("-
 let items=[],photo="",cats=START,editing=false;
 // ---- database ----
 const ready=!SUPABASE_URL.startsWith("PASTE");
+let recovering=location.hash.includes("type=recovery");
 const db=ready?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+db?.auth.onAuthStateChange?.(event=>{if(event==="PASSWORD_RECOVERY")recovering=true});
 let user=null,profiles=[],rooms=[],rows=[],saved=new Map(),busy=false,rid="",viewing="",view="home",queue=Promise.resolve();
 const say=t=>$("note").textContent=t;
 const photoUrl=path=>db.storage.from("photos").getPublicUrl(path).data.publicUrl;
@@ -974,35 +981,54 @@ function countryField(box){
 }
 const country=countryField($("countryBox")),myCountry=countryField($("myCountryBox"));
 function step(n,message=""){
-  glide($("auth"),()=>{$("step1").hidden=n!==1;$("step2").hidden=n!==2;$("authMsg").textContent=message});
+  glide($("auth"),()=>{$("help").hidden=true;$("step1").hidden=n!==1;$("step2").hidden=n!==2;$("authMsg").textContent=message});
   signup=n===2;$("newEmail").textContent=$("email").value.trim();
   [...$("step"+n).children].forEach(pop);
 }
 $("switch").onclick=()=>step(1);
+$("toNew").onclick=()=>{
+  if(!$("email").validity.valid||!$("email").value.trim())return $("authMsg").textContent="Write your email.";
+  if($("password").value.length<8)return $("authMsg").textContent="Use a password with at least 8 characters.";
+  step(2)};
+$("forgot").onclick=async()=>{const email=$("email").value.trim();if(!email)return $("authMsg").textContent="Write your email.";
+  $("authMsg").textContent="One moment…";
+  const{error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  $("authMsg").textContent=error&&!/not authorized/i.test(error.message)?error.message:"If that email has an account, a reset link is on its way."};
+$("email").oninput=$("password").oninput=()=>{if(!$("help").hidden)glide($("auth"),()=>{$("help").hidden=true;$("authMsg").textContent=""})};
+// arriving from the reset link: ask for the new password
+function newPassword(){
+  const input=el("input",{type:"password",autocomplete:"new-password"}),err=el("p",{className:"err"});
+  const save=async()=>{if(input.value.length<8){err.textContent="Use at least 8 characters.";return}
+    const{error}=await db.auth.updateUser({password:input.value});
+    if(error){err.textContent=error.message;return}
+    closeSheet()};
+  input.onkeydown=e=>{if(e.key==="Enter")save()};
+  sheet("New password",el("label",{},"Password",input),err,action("Save password",save));
+}
 $("auth").onsubmit=async e=>{
   e.preventDefault();if(!db||busy)return;
-  const email=$("email").value.trim(),password=$("password").value,say=t=>{$("authMsg").textContent=t};
+  const email=$("email").value.trim(),password=$("password").value,say=t=>{$("authMsg").textContent=t;$("help").hidden=true};
   if(!signup){
     if(!email||!password)return say(!email?"Write your email.":"Write your password.");
     say("One moment…");
     const{data,error}=await db.auth.signInWithPassword({email,password});
     if(!error)return enter(data.session.user);
     if(!/invalid login/i.test(error.message))return say(error.message);
-    // no match: either a new person or a wrong password
-    if(password.length<8)return say("Wrong password. New here? Use at least 8 characters.");
-    return step(2);
+    // the same answer whether or not the email has an account
+    glide($("auth"),()=>{say("Wrong email or password.");$("help").hidden=false});
+    return pop($("help"));
   }
   const name=$("cname").value.trim(),code=country.code;
   if(!name||!code)return say(!name?"Write your name.":"Choose your country.");
   say("One moment…");
-  const{data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name,country:code}}});
+  const{data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name,country:code,room_name:$("roomFirst").value.trim()}}});
   if(error?/already registered/i.test(error.message):data.user?.identities?.length===0)return step(1,"That email already has an account. Check the password.");
   if(error)return say(error.message);
   if(!data.session)return say("Check your email to confirm, then log in.");
   enter(data.session.user);
 };
 async function enter(who){
-  $("authMsg").textContent="";$("password").value="";$("cname").value="";country.code="";
+  $("authMsg").textContent="";$("password").value="";$("cname").value="";$("roomFirst").value="";country.code="";
   user=who;rid="";await load();step(1);go("mine");
 }
 // any label or message that changes slides in the same way
@@ -1019,6 +1045,7 @@ $("logout").onclick=async()=>{await queue;await db.auth.signOut();step(1);user=n
   const shared=q.get("r")||rooms.find(r=>r.user_id===q.get("c"))?.id;
   if(shared&&roomOf(shared))show("gallery",shared);else show(q.has("rooms")?"explore":"home");
   history.replaceState({v:view,r:viewing},"",link(view,viewing));
+  if(recovering&&user)newPassword();
 })();
 </script>
 </body>
