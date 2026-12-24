@@ -240,7 +240,7 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 </section>
 <section id="profile" hidden>
 <form id="me" novalidate><label>Public name (shown to everyone)<input type="text" id="dname" maxlength="40" autocomplete="nickname"></label><p class="hint" id="nameHint"></p>
-<div class="field" id="myCountryBox"></div><label>Email<input type="email" id="myEmail" readonly></label><button class="primary">Save</button><p id="meMsg" role="status"></p></form>
+<div class="field" id="myCountryBox"></div><label>Email<input type="email" id="myEmail" readonly></label><button class="primary create">Save</button><p id="meMsg" role="status"></p></form>
 <h2>Your Rooms</h2><div id="myRooms"></div>
 <button type="button" id="logout">Log out</button>
 <button type="button" class="textBtn" id="delAccount">Delete account</button>
@@ -463,8 +463,10 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .roomRow .iconBtn.off{opacity:.3}
 .roomRow .iconBtn.ok{background:#0d7a3b;color:#fff}
 .textBtn{display:block;margin:14px auto 0;border:0;background:none;padding:8px;font-weight:800;text-decoration:underline;color:inherit}
-#delAccount{color:#c9342c;margin-top:28px}
-.warn{margin:0;text-align:center}
+#delAccount{color:#c9342c;margin-top:4px}
+.warn{margin:0;text-align:left}
+#sheet .primary.keep{background:var(--surface);color:var(--ink)}
+#me #myEmail{border:0;border-radius:14px;padding:11px 13px 11px 42px;width:100%;font-size:16px;color:#777;cursor:default;outline:0;box-shadow:none;translate:none;background:#ececec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23777' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 018 0v4'/%3E%3C/svg%3E") no-repeat 14px center/18px}
 .primary.danger{background:#c9342c;color:#fff}
 #nameHint{margin:-4px 0 0;font-size:.8rem;opacity:.65}
 #dname:read-only{opacity:.6}
@@ -1069,8 +1071,8 @@ function roomRow(r,only){
     input.focus();input.select();pop(row)};
   plain();return row;
 }
-const warn=text=>el("p",{className:"warn",textContent:text});
-const cancel=()=>{const b=el("button",{type:"button",className:"textBtn",textContent:"Cancel"});b.onclick=closeSheet;return b};
+const warn=text=>el("p",{className:"warn"},text,el("br"),"It can't be undone.");
+const cancel=()=>{const b=el("button",{type:"button",className:"primary keep",textContent:"Keep it"});b.onclick=closeSheet;return b};
 function deleteRoom(r){
   const go_=action("Delete forever",async()=>{go_.disabled=true;await queue;
     const paths=rows.filter(x=>x.room_id===r.id).map(x=>x.photo_path);
@@ -1079,7 +1081,7 @@ function deleteRoom(r){
     for(let i=0;i<paths.length;i+=100)await db.storage.from("photos").remove(paths.slice(i,i+100));
     rooms=rooms.filter(x=>x.id!==r.id);rows=rows.filter(x=>x.room_id!==r.id);
     if(viewing===r.id)viewing="";cardsKey={};rebuild();roomDD.set();drawProfile();closeSheet();tell("Room deleted")},"danger");
-  sheet("Delete "+r.name+"?",warn("This permanently deletes the Room"+(r.items.length?" and its "+count(r.items.length):"")+". It can't be undone."),go_,cancel());
+  sheet("Delete "+r.name+"?",warn("This permanently deletes the Room"+(r.items.length?" and its "+count(r.items.length):"")+"."),go_,cancel());
 }
 function deleteAccount(){
   const go_=action("Delete forever",async()=>{go_.disabled=true;await queue;
@@ -1090,7 +1092,7 @@ function deleteAccount(){
       check(await db.rpc("delete_my_account"));
     }catch(e){closeSheet();say("Account not deleted: "+e.message);return}
     closeSheet();await leave({scope:"local"});await load();tell("Your account was deleted.")},"danger");
-  sheet("Delete your account?",warn("This permanently deletes your account, all your Rooms, objects and photos. It can't be undone."),go_,cancel());
+  sheet("Delete your account?",warn("This permanently deletes your account, all your Rooms, objects and photos."),go_,cancel());
 }
 $("me").onsubmit=async e=>{e.preventDefault();
   const meta=await db.auth.updateUser({data:{country:myCountry.code}});if(!meta.error)user=meta.data.user;
@@ -1099,8 +1101,12 @@ $("me").onsubmit=async e=>{e.preventDefault();
   if(name!==old){
     const res=await db.from("profiles").update({display_name:name}).eq("user_id",user.id).select("user_id,display_name,name_changed_at").single();
     if(res.error){$("meMsg").textContent=res.error.message;return}
-    profiles=[...profiles.filter(p=>p.user_id!==user.id),res.data];cardsKey={};nameLock();
+    profiles=[...profiles.filter(p=>p.user_id!==user.id),res.data];cardsKey={};
   }
+  const box=$("profile"),out=anim(box,[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(24px) scale(.96)"}],{duration:220,easing:"ease-in",fill:"forwards"});
+  if(out)await out.finished;
+  document.activeElement.blur();drawProfile();scrollTo(0,0);out?.cancel();
+  [...box.children].forEach(pop);
   $("meMsg").textContent="Saved ✓"};
 const press=e=>anim(e,[{transform:"scale(1)"},{transform:"scale(.86)"},{transform:"scale(1.06)"},{transform:"scale(1)"}],{duration:300,easing:"ease-out"});
 // the box grows or shrinks to fit, and what changed slides into place
