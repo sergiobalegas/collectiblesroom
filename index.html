@@ -189,10 +189,11 @@ h2 small{font:400 .8rem var(--body);color:var(--muted)}
 <div id="hot" class="grid roomGrid"></div>
 </section>
 <section id="explore" hidden>
+<div id="week"></div>
 <div class="finder"><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="rq" aria-label="Search Rooms, objects and owners" autocomplete="off"></div><button type="button" id="surprise" class="primary create">Surprise me</button></div>
 <div id="found"></div>
 </section>
-<section id="gallery" hidden><div class="account"><button type="button" id="back" class="round" aria-label="Back to Rooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="title"><b id="roomName"></b><button type="button" id="byOwner" class="by"></button></div><button type="button" id="stampRoom" class="stars" aria-label="Stamp this Room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/></svg><b id="stampN">0</b></button></div><div class="chips" id="chips"></div><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="q" aria-label="Search by name" autocomplete="off"></div><div id="shelves"></div></section>
+<section id="gallery" hidden><div class="account"><button type="button" id="back" class="round" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="title"><b id="roomName"></b><button type="button" id="byOwner" class="by"></button></div><button type="button" id="stampRoom" class="stars" aria-label="Stamp this Room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/></svg><b id="stampN">0</b></button></div><div class="chips" id="chips"></div><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="q" aria-label="Search by name" autocomplete="off"></div><div id="shelves"></div></section>
 <style>
 form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
 label{display:grid;gap:4px;font-weight:500;font-size:.9rem}
@@ -497,12 +498,12 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .room b{max-width:100%;padding:10px 4px 6px}
 .room small{background:#111;color:#fff;border-radius:99px;padding:3px 12px;font-size:.75rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* object of the week: holographic foil with a light sweeping over it, unlike any flat category colour */
-#found .card.obj.week{border:4px solid #d9a400;box-shadow:6px 6px 0 2px #d9d9d9;
+#week .card.obj.week{border:4px solid #d9a400;box-shadow:6px 6px 0 2px #d9d9d9;
   background-image:linear-gradient(115deg,transparent 38%,#fff 49%,#fff 51%,transparent 62%),linear-gradient(135deg,#ff8fd0,#ffd66b 20%,#9dffc4 40%,#73d0ff 60%,#c39bff 80%,#ff8fd0);
   background-size:250% 100%,140% 140%;background-origin:border-box;background-repeat:no-repeat;animation:foil 3.5s linear infinite}
 @keyframes foil{0%{background-position:150% 0,0% 50%}50%{background-position:-60% 0,100% 50%}100%{background-position:-60% 0,0% 50%}}
 .card.obj.week img{border-color:#fff}
-#found .card.obj.week{margin:4px 6px 14px;width:calc(100% - 12px)}
+#week .card.obj.week{margin:4px 6px 14px;width:calc(100% - 12px)}
 /* a cross to clear any search; it only shows when there is text */
 .search input::-webkit-search-cancel-button{display:none}
 .search input{padding-right:52px}
@@ -514,10 +515,12 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .finder .primary{flex:none;width:auto;margin:6px 4px 0 0;padding:12px 14px;white-space:nowrap}
 .frame{border:2px solid var(--line);border-radius:24px;box-shadow:5px 5px 0 var(--line);padding:16px;margin:18px 4px 0 0}
 .frame h2{margin:0 0 12px}
-.weekbox{max-width:420px;margin:20px auto 0;text-align:center}
-#found .weekbox .card.obj.week{margin:0;width:100%;max-width:none;text-align:left}
+.weekbox{max-width:420px;margin:4px auto 16px;text-align:center}
+.weekbox h2{display:block;width:100%;text-align:center;justify-content:center}
+#week .weekbox .card.obj.week{margin:0;width:100%;max-width:none;text-align:left}
 @media (min-width:700px){.weekbox{max-width:320px}}
-#owner>.round{background:#fff;color:#111;border:2px solid #111;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;margin-bottom:4px}
+#owner{position:relative}
+#owner>.round{position:absolute;left:0;top:0;background:#fff;color:#111;border:2px solid #111;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%}
 #profile #me{margin:18px 4px 0 0}
 .person{text-align:center;display:grid;justify-items:center;gap:6px}
 .person h2,.person p{margin:0}
@@ -534,6 +537,10 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .owner .who{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;color:inherit}
 .account .title .by{display:block;margin:2px auto 0;border:0;box-shadow:none;border-radius:0;background:none;padding:2px 6px;text-decoration:underline;font-weight:600;color:inherit;width:auto}
 #viewMe{margin-top:0}
+.pin{position:absolute;top:14px;left:14px;z-index:1;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #111;background:#fff;color:#111}
+.pin svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.pin[aria-pressed="true"]{background:#ffc93c}
+.pin[aria-pressed="true"] svg{fill:#111}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -567,7 +574,7 @@ function rebuild(){
   const byRoom=new Map();
   rows.forEach(r=>{const l=byRoom.get(r.room_id)||[];l.push(r);byRoom.set(r.room_id,l)});
   rooms.forEach(room=>{const names=new Set(catsOf(room).map(c=>c.name));
-    room.items=(byRoom.get(room.id)||[]).map((r,i)=>({id:r.id,name:r.name,cat:names.has(r.cat)?r.cat:OTHERS,img:photoUrl(r.photo_path),path:r.photo_path,likes:r.likes||0,no:i+1}))});
+    room.items=(byRoom.get(room.id)||[]).map((r,i)=>({id:r.id,name:r.name,cat:names.has(r.cat)?r.cat:OTHERS,img:photoUrl(r.photo_path),path:r.photo_path,likes:r.likes||0,pin:!!r.pinned,no:i+1}))});
   const own=myRooms();
   if(!own.some(r=>r.id===rid)){let last="";try{last=localStorage.room||""}catch{}rid=(own.find(r=>r.id===last)||own[0])?.id||""}
   const mine=roomOf(rid);
@@ -585,7 +592,7 @@ async function fetchAll(table,columns,order){
 async function load(){
   if(!db){say("Setup needed: fill in config.js");return}
   try{
-    [profiles,rooms,rows]=await Promise.all([fetchAll("profiles","user_id,display_name,name_changed_at,country,avatar,followers","user_id"),fetchAll("rooms","id,user_id,name,categories,stamps,created_at","created_at"),fetchAll("items","id,user_id,room_id,name,cat,photo_path,likes,created_at","created_at")]);
+    [profiles,rooms,rows]=await Promise.all([fetchAll("profiles","user_id,display_name,name_changed_at,country,avatar,followers","user_id"),fetchAll("rooms","id,user_id,name,categories,stamps,created_at","created_at"),fetchAll("items","id,user_id,room_id,name,cat,photo_path,likes,pinned,created_at","created_at")]);
     liked=new Set();stamped="";following=new Set();
     if(user){
       (await fetchAll("likes","item_id","item_id")).forEach(x=>liked.add(x.item_id));
@@ -721,7 +728,7 @@ async function shareCard(item){
 }
 // press and hold an object to share it
 let holdTimer,held=false,holdAt;
-const holdable=e=>{const c=e.target.closest?.(".card[data-id]:not(.room)");return c&&!editing&&!e.target.closest(".tick,.del,figcaption button")?c:null};
+const holdable=e=>{const c=e.target.closest?.(".card[data-id]:not(.room)");return c&&!editing&&!e.target.closest(".tick,.pin,.del,figcaption button")?c:null};
 const unhold=()=>clearTimeout(holdTimer);
 addEventListener("pointerdown",e=>{held=false;unhold();const c=holdable(e);if(!c||e.button)return;holdAt=[e.clientX,e.clientY];
   holdTimer=setTimeout(()=>{const item=itemById(c.dataset.id.replace("obj:",""));if(!item)return;held=true;navigator.vibrate?.(15);bump(c);shareCard(item)},500)},true);
@@ -739,7 +746,9 @@ function card(item,mine){
     f.onclick=e=>{if(!e.target.closest(".open"))likeItem(item)};f.onkeydown=e=>{if(e.key==="Enter"&&e.target===f)likeItem(item)}}
   if(mine){const on=picked.has(item.id),t=el("button",{type:"button",className:"tick",textContent:"✓"});
     t.setAttribute("aria-pressed",on);t.setAttribute("aria-label","Select "+item.name);f.classList.toggle("picked",on);
-    t.onclick=()=>{picked.has(item.id)?picked.delete(item.id):picked.add(item.id);render();pop($("bulkN"))};f.append(t)}
+    t.onclick=()=>{picked.has(item.id)?picked.delete(item.id):picked.add(item.id);render();pop($("bulkN"))};f.append(t);
+    const top=el("button",{type:"button",className:"pin"});top.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 4H7l3-4zM12 14v7"/></svg>';
+    top.setAttribute("aria-pressed",!!item.pin);top.setAttribute("aria-label","Top object: "+item.name);top.onclick=()=>pinItem(item,top);f.append(top)}
   if(mine){
     const edit=el("button",{type:"button",textContent:"Edit"}),d=el("button",{type:"button",className:"del",textContent:"Delete"});
     edit.onclick=()=>editItem(item);
@@ -749,6 +758,16 @@ function card(item,mine){
       if(out)out.onfinish=gone;else gone()};
     f.append(el("div",{className:"actions"},edit,d))}
   return f;
+}
+const pins=()=>myRooms().flatMap(r=>(r.id===rid?items:r.items)||[]).filter(i=>i.pin).length;
+async function pinItem(item,button){
+  const on=!item.pin;
+  if(on&&pins()>=10)return tell("10 Top objects at most. Unpin one first.");
+  const set=v=>{item.pin=v;const r=rows.find(x=>x.id===item.id);if(r)r.pinned=v;button.setAttribute("aria-pressed",v)};
+  set(on);bump(button);
+  const res=await db.from("items").update({pinned:on}).eq("id",item.id);
+  if(res.error){set(!on);return say("Not saved: "+res.error.message)}
+  tell(on?"Added to your Top objects ✓":"Removed from Top objects");
 }
 function slide(box,sel){
   let p=box.querySelector(".pill");
@@ -768,7 +787,7 @@ function flip(box,fn){
     if(!a||!a.width)pop(c,n++);else if(a.x!==b.x||a.y!==b.y)anim(c,[{transform:`translate(${a.x-b.x}px,${a.y-b.y}px)`},{transform:"none"}])});
 }
 function render(){flip($("gallery"),()=>flip($("mine"),draw));$("roomName").textContent=roomOf(viewing)?.name||"";
-  {const id=roomOf(viewing)?.user_id,name=id&&ownerName(id);$("byOwner").textContent=name?"by "+name:"";$("byOwner").hidden=!name;$("byOwner").onclick=()=>go("owner",id)}
+  {const id=roomOf(viewing)?.user_id,name=id&&ownerName(id);$("byOwner").textContent=name?"Owned by "+name:"";$("byOwner").hidden=!name;$("byOwner").onclick=()=>go("owner",id)}
   $("stampN").textContent=roomOf(viewing)?.stamps||0;$("stampMine").textContent=roomOf(rid)?.stamps||0;
   $("stampRoom").classList.toggle("on",stamped===viewing);$("stampRoom").setAttribute("aria-pressed",stamped===viewing);pills()}
 // multi-select chips: nothing selected means everything
@@ -1021,9 +1040,10 @@ function show(next,room){
 const link=(v,room)=>location.pathname+(v==="owner"?"?u="+person:v==="gallery"?"?r="+room:v==="explore"?"?rooms":"");
 const stateRoom=()=>view==="owner"?person:viewing;
 // each screen gets its own history entry, so the phone's back button works
+const goBack=()=>history.state?.n?history.back():go("explore");
 function go(next,room){
   show(next,room);
-  history.pushState({v:view,r:stateRoom()},"",link(view,viewing));
+  history.pushState({v:view,r:stateRoom(),n:(history.state?.n||0)+1},"",link(view,viewing));
 }
 addEventListener("popstate",e=>show(e.state?.v||"home",e.state?.r));
 $("zoom").onclick=()=>{
@@ -1103,7 +1123,7 @@ function account(){
 const loginLabel=()=>$("loginBtn").textContent="Log in";
 $("loginBtn").onclick=()=>{if(view!=="mine")go("mine");press($("loginBtn"))};
 document.querySelector("h1").onclick=()=>go("home");
-$("back").onclick=()=>go("explore");
+$("back").onclick=goBack;
 // room cards, their photos sliding by
 let cardsKey={};
 function roomCard(r,n,section){
@@ -1149,17 +1169,19 @@ function drawOwner(){
   const name=p.display_name||"Collector",land=COUNTRIES.find(c=>c.code===p.country);
   document.title=name+" · CollectiblesRoom";
   const back=el("button",{type:"button",className:"round"});back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
-  back.setAttribute("aria-label","Back to Explore");back.onclick=()=>go("explore");
+  back.setAttribute("aria-label","Back");back.onclick=goBack;
   const act=el("button",{type:"button",className:"primary "+(following.has(person)?"keep":"create"),textContent:mine?"Edit profile":following.has(person)?"Following ✓":"Follow"});
   act.onclick=()=>mine?go("profile"):follow(person);
-  const head=el("div",{className:"frame person"},avatar(person),el("h2",{textContent:name}));
+  const head=el("div",{className:"person"},avatar(person),el("h2",{textContent:name}));
   if(land)head.append(el("p",{},flag(land.code),land.name));
   if(since)head.append(el("small",{textContent:"Collector since "+new Date(since).toLocaleDateString("en-GB",{month:"long",year:"numeric"})}));
   const sum=(l,f)=>l.reduce((n,x)=>n+(f(x)||0),0);
-  head.append(el("div",{className:"stats"},...[["Rooms",list.length],["Objects",all.length],["Likes",sum(all,o=>o.item.likes)],["Stamps",sum(list,r=>r.stamps)],["Followers",p.followers||0]]
+  const box=el("div",{className:"frame person"},el("div",{className:"stats"},...[["Rooms",list.length],["Objects",all.length],["Likes",sum(all,o=>o.item.likes)],["Stamps",sum(list,r=>r.stamps)],["Followers",p.followers||0]]
     .map(([t,n])=>el("span",{},el("b",{textContent:n}),el("small",{textContent:t})))),act);
+  const best=all.filter(o=>o.item.pin).sort((a,b)=>b.item.likes-a.item.likes).slice(0,10);
   const top=all.filter(o=>o.item.likes>0).sort((a,b)=>b.item.likes-a.item.likes).slice(0,4);
-  $("owner").replaceChildren(back,head,
+  $("owner").replaceChildren(back,head,box,
+    ...(best.length?[el("h2",{textContent:"Top objects"}),grid("",best.map(objectCard))]:mine?[el("h2",{textContent:"Top objects"}),empty("Pin up to 10 objects in My Rooms to show them here.")]:[]),
     ...(top.length?[el("h2",{textContent:"Most liked objects"}),grid("",top.map(objectCard))]:[]),
     el("h2",{textContent:"Rooms"}),list.length?grid("roomGrid",list.map((r,n)=>roomCard(r,n,"owner:"))):empty("Nothing to show yet."));
 }
@@ -1177,7 +1199,21 @@ function ownerCard({id,name,list}){
   const c=el("div",{className:"owner"},who,el("span",{},...list.map(r=>{const b=el("button",{type:"button",textContent:r.name});b.onclick=()=>go("gallery",r.id);return b})));
   c.dataset.id="owner:"+id;return c}
 const plural=(n,word)=>n+" "+word+(n===1?"":"s");
+// object of the week: the most liked of the last 7 days, otherwise a pick that stays the same all week
+function drawWeek(){
+  const objects=stocked().flatMap(room=>room.items.map(item=>({room,item,at:Date.parse(rows.find(r=>r.id===item.id)?.created_at)||0})));
+  const recent=objects.filter(o=>o.at>Date.now()-7*864e5&&o.item.likes>0).sort((a,b)=>b.item.likes-a.item.likes)[0];
+  const week=Math.floor((Date.now()/864e5+3)/7),byId=[...objects].sort((a,b)=>a.item.id<b.item.id?-1:1);
+  const star=recent||byId[(week*7919)%(byId.length||1)],owner=star&&ownerName(star.room.user_id);
+  const key=JSON.stringify(star?[star.item.id,star.item.name,star.item.likes,owner,star.room.name]:0);
+  if(key===cardsKey.week)return;cardsKey.week=key;
+  if(!star){$("week").replaceChildren();return}
+  const c=objectCard(star,0);c.classList.add("week");
+  c.querySelector("small").textContent=(owner?"Owned by "+owner:star.room.name)+(star.item.likes?" · "+plural(star.item.likes,"like"):"");
+  $("week").replaceChildren(el("div",{className:"frame weekbox"},el("h2",{textContent:"Object of the week"}),c));pop(c);
+}
 function buildExplore(){
+  drawWeek();
   $("surprise").hidden=!stocked().some(r=>r.user_id!==user?.id);
   const term=plain($("rq").value.trim()),all=stocked(),has=t=>plain(t).includes(term);
   let sections,key;
@@ -1194,10 +1230,6 @@ function buildExplore(){
     const cardsOf=list=>grid("",list.map(objectCard));
     const roomsOf=(title,list,note,mark)=>[title,list.length,()=>grid("roomGrid",list.map((r,n)=>{const c=roomCard(r,n,title+":");
       if(note)c.querySelector("small").textContent=note(r);if(mark)c.querySelector("small").prepend(mark(r));return c}))];
-    // object of the week: the most liked of the last 7 days, otherwise a pick that stays the same all week
-    const recent=objects.filter(o=>o.at>Date.now()-7*864e5&&o.item.likes>0).sort((a,b)=>b.item.likes-a.item.likes)[0];
-    const week=Math.floor((Date.now()/864e5+3)/7),byId=[...objects].sort((a,b)=>a.item.id<b.item.id?-1:1);
-    const star=recent||byId[(week*7919)%(byId.length||1)];
     const others=all.filter(r=>r.user_id!==user?.id);
     const loved=objects.filter(o=>o.item.likes>0).sort((a,b)=>b.item.likes-a.item.likes).slice(0,6);
     const stampedRooms=all.filter(r=>r.stamps>0).sort((a,b)=>b.stamps-a.stamps).slice(0,6);
@@ -1205,8 +1237,6 @@ function buildExplore(){
     const near=home?others.filter(r=>countryOf(r)===home).slice(0,6):[];
     const fresh=[...objects].sort((a,b)=>b.at-a.at).slice(0,6);
     sections=[
-      ["",star?1:0,()=>{const c=objectCard(star,0);c.classList.add("week");
-        const owner=ownerName(star.room.user_id);c.querySelector("small").textContent=(owner?"Owned by "+owner:star.room.name)+(star.item.likes?" · "+plural(star.item.likes,"like"):"");return el("div",{className:"frame weekbox"},el("h2",{textContent:"Object of the week"}),c)}],
       roomsOf("Following",all.filter(r=>following.has(r.user_id))),
       ["Objects just added",fresh.length,()=>cardsOf(fresh)],
       roomsOf("Hottest Rooms",hottest(all).slice(0,6)),
@@ -1215,7 +1245,7 @@ function buildExplore(){
       roomsOf("From your country",near,null,()=>flag(home)),
       roomsOf("Collectors’ Rooms",[...all].sort((a,b)=>b.items.length-a.items.length).slice(0,6)),
       roomsOf("New Rooms",[...all].reverse().slice(0,6))];
-    key=JSON.stringify([signature(all),all.map(r=>r.stamps),objects.map(o=>[o.item.id,o.item.name,o.item.likes]),week,user?.id,home,near.map(r=>r.id),[...following]]);
+    key=JSON.stringify([signature(all),all.map(r=>r.stamps),objects.map(o=>[o.item.id,o.item.name,o.item.likes]),user?.id,home,near.map(r=>r.id),[...following]]);
   }
   if(key===cardsKey.explore)return;cardsKey.explore=key;
   $("found").replaceChildren(...sections.filter(s=>s[1]).flatMap(([title,,make])=>title?[el("h2",{textContent:title}),make()]:[make()]));
