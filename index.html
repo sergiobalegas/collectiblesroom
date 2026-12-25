@@ -476,10 +476,10 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .card[data-id]:not(.room){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .card img{-webkit-user-drag:none}
 .zpic{position:relative}
-#zoom .zpic .likes{position:absolute;top:8px;right:8px;width:auto;min-width:46px;height:46px;padding:0 10px;border:2px solid #111;font-size:1rem;cursor:pointer}
+#zoom .zpic .likes{position:absolute;top:10px;right:10px;width:auto;min-width:44px;height:44px;padding:0 10px;border:0;box-shadow:0 2px 10px #0004;font-size:1rem;cursor:pointer}
 #zoom .zpic .likes.on{background:#111;color:#fff}
-.zbar{display:flex;align-items:center;gap:10px}
-.zbar p{flex:1;min-width:0;overflow-wrap:anywhere}
+.zbar{display:flex;align-items:center;gap:12px;margin:14px 4px 4px}
+.zbar p{flex:1;min-width:0;overflow-wrap:anywhere;margin:0}
 #zoom .zbar .round{width:44px;flex:none;padding:0;display:grid;place-items:center;height:44px}
 #sheet img.shot{display:block;width:auto;max-width:100%;max-height:48vh;margin:0 auto;border-radius:10px;cursor:auto}
 </style>
@@ -641,13 +641,13 @@ async function drawCard(row,room){
   const k=Math.max(840/pic.width,840/pic.height),w=pic.width*k,h=pic.height*k;x.drawImage(pic,110+(840-w)/2,110+(840-h)/2,w,h);x.restore();
   box(110,110,840,840,44,"transparent",6);
   x.textAlign="center";x.textBaseline="middle";
-  x.beginPath();x.arc(930,135,92,0,7);x.fillStyle="#fff";x.fill();x.lineWidth=8;x.strokeStyle="#111";x.stroke();
-  x.fillStyle="#ff3d6e";x.font="700 58px sans-serif";x.fillText("♥",930,108);
-  x.fillStyle="#111";x.font="800 46px Unbounded, sans-serif";x.fillText(row.likes||0,930,170);
-  x.textAlign="left";x.font="800 62px Unbounded, sans-serif";x.fillText(fit(row.name,830),115,1040);
+  // name and details on the left, the likes circle on the right, as on the real card
+  x.fillStyle="#111";x.textAlign="left";x.font="800 62px Unbounded, sans-serif";x.fillText(fit(row.name,690),115,1040);
+  x.font="600 44px Figtree, sans-serif";x.fillText(fit(room.name,690),115,1125);
   const owner=ownerName(room.user_id);
-  x.font="600 44px Figtree, sans-serif";x.fillText(fit(owner?"Owned by "+owner:"From "+room.name,830),115,1125);
-  if(owner){x.globalAlpha=.7;x.font="600 36px Figtree, sans-serif";x.fillText(fit(room.name,830),115,1190);x.globalAlpha=1}
+  if(owner){x.globalAlpha=.7;x.font="600 36px Figtree, sans-serif";x.fillText(fit("Owned by "+owner,690),115,1190);x.globalAlpha=1}
+  x.beginPath();x.arc(890,1110,60,0,7);x.fillStyle="#fff";x.fill();x.lineWidth=7;x.strokeStyle="#111";x.stroke();
+  x.fillStyle="#111";x.textAlign="center";x.font="800 46px Figtree, sans-serif";x.fillText(row.likes||0,890,1113);x.textAlign="left";
   x.font="800 40px Unbounded, sans-serif";const a=x.measureText("Collectibles").width;x.font="400 40px Unbounded, sans-serif";const total=76+a+x.measureText("Room").width,left=(1080-total)/2;
   if(logo)x.drawImage(logo,left,1340,64,64);
   x.font="800 40px Unbounded, sans-serif";x.fillText("Collectibles",left+76,1374);x.font="400 40px Unbounded, sans-serif";x.fillText("Room",left+76+a,1374);
@@ -664,7 +664,7 @@ async function shareCard(item){
     if(navigator.share){try{await navigator.share({title:row.name,url})}catch{}return}
     download()},"create");
   const keep=el("button",{type:"button",className:"primary keep",textContent:"Save image"});keep.onclick=download;
-  sheet("Share this card",el("img",{className:"shot",src,alt:row.name+" card"}),send,keep);
+  sheet("Share it with the World!",el("img",{className:"shot",src,alt:row.name+" card"}),send,keep);
 }
 // press and hold an object to share it
 let holdTimer,held=false,holdAt;
