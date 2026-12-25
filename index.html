@@ -484,13 +484,21 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 #sheetTitle:has(~.shot){text-align:center}
 #sheet img.shot{display:block;width:auto;max-width:100%;max-height:48vh;margin:0 auto;border-radius:10px;cursor:auto}
 .surprise{margin:18px auto 0;padding:13px 28px}
-.browse{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.browse button{border:2px solid var(--line);border-radius:99px;padding:8px 14px;background:#fff;color:#111;font-weight:800}
-.browse button[aria-pressed="true"]{background:var(--c);box-shadow:3px 3px 0 var(--line)}
 .card.obj.week{width:100%;max-width:460px}
 .card.obj.week img{aspect-ratio:1;width:100%;object-fit:cover}
 .card.obj.week b{font-size:1.3rem}
 .room small .flag{display:inline-block;vertical-align:-3px;margin-right:6px;width:20px;height:15px}
+/* Rooms are doorways (arched, centred, count in a pill); objects stay square trading cards */
+.card.room{border-radius:50% 50% 24px 24px / 86px 86px 24px 24px;text-align:center;align-items:center}
+.room .slides{width:100%;aspect-ratio:3/4;border-radius:50% 50% 14px 14px / 77px 77px 14px 14px;isolation:isolate}
+.room b{max-width:100%;padding:10px 4px 6px}
+.room small{background:#111;color:#fff;border-radius:99px;padding:3px 12px;font-size:.75rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* object of the week: its own night-and-gold colours, unlike any category */
+.card.obj.week{background:#24115e;border-color:#111;box-shadow:0 0 0 4px #ffc92e,6px 6px 0 4px #111}
+.card.obj.week img{border:3px solid #ffc92e}
+.card.obj.week b{color:#ffc92e}
+.card.obj.week small{color:#fff}
+#found .card.obj.week{margin:4px 4px 8px;width:calc(100% - 8px)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -1081,17 +1089,6 @@ function ownerCard({id,name,list}){
   const c=el("div",{className:"owner"},el("b",{textContent:name}),el("span",{},...list.map(r=>{const b=el("button",{type:"button",textContent:r.name});b.onclick=()=>go("gallery",r.id);return b})));
   c.dataset.id="owner:"+id;return c}
 const plural=(n,word)=>n+" "+word+(n===1?"":"s");
-// tap a category to see its objects from every Room; tap again to close
-let browse="";
-function browser(kinds){
-  const out=el("div",{}),chips=el("div",{className:"browse"});
-  const fill=()=>{const k=kinds.get(browse);out.replaceChildren(...(k?[grid("",k.list.slice(0,24).map(objectCard))]:[]));
-    [...chips.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===browse))};
-  [...kinds].sort((a,b)=>b[1].list.length-a[1].list.length).forEach(([k,v])=>{
-    const b=el("button",{type:"button",textContent:v.name});b.dataset.k=k;b.style.setProperty("--c",v.color);
-    b.onclick=()=>{browse=browse===k?"":k;fill();out.querySelectorAll(".card").forEach(pop)};chips.append(b)});
-  fill();return el("div",{},chips,out);
-}
 function buildExplore(){
   const term=plain($("rq").value.trim()),all=stocked(),has=t=>plain(t).includes(term);
   let sections,key;
@@ -1112,9 +1109,6 @@ function buildExplore(){
     const recent=objects.filter(o=>o.at>Date.now()-7*864e5&&o.item.likes>0).sort((a,b)=>b.item.likes-a.item.likes)[0];
     const week=Math.floor((Date.now()/864e5+3)/7),byId=[...objects].sort((a,b)=>a.item.id<b.item.id?-1:1);
     const star=recent||byId[(week*7919)%(byId.length||1)];
-    const kinds=new Map();
-    objects.forEach(o=>{if(o.item.cat===OTHERS)return;const k=plain(o.item.cat);
-      if(!kinds.has(k))kinds.set(k,{name:o.item.cat,color:catsOf(o.room).find(c=>c.name===o.item.cat)?.color||GREY,list:[]});kinds.get(k).list.push(o)});
     const others=all.filter(r=>r.user_id!==user?.id);
     const loved=objects.filter(o=>o.item.likes>0).sort((a,b)=>b.item.likes-a.item.likes).slice(0,6);
     const stampedRooms=all.filter(r=>r.stamps>0).sort((a,b)=>b.stamps-a.stamps).slice(0,6);
@@ -1126,7 +1120,6 @@ function buildExplore(){
         const owner=ownerName(star.room.user_id);c.querySelector("small").textContent=(owner?"Owned by "+owner:star.room.name)+(star.item.likes?" · "+plural(star.item.likes,"like"):"");return c}],
       ["",others.length,()=>{const b=el("button",{type:"button",className:"primary create surprise",textContent:"Surprise me"});
         b.onclick=()=>go("gallery",others[Math.floor(Math.random()*others.length)].id);return b}],
-      ["Browse by category",kinds.size,()=>browser(kinds)],
       ["Just added",fresh.length,()=>cardsOf(fresh)],
       roomsOf("Hottest",hottest(all).slice(0,6)),
       roomsOf("Stamped",stampedRooms,r=>plural(r.stamps,"Stamp")+" · "+count(r.items.length)),
@@ -1134,7 +1127,7 @@ function buildExplore(){
       roomsOf("From your country",near,null,()=>flag(home)),
       roomsOf("Collectors",[...all].sort((a,b)=>b.items.length-a.items.length).slice(0,6)),
       roomsOf("New Rooms",[...all].reverse().slice(0,6))];
-    key=JSON.stringify([signature(all),all.map(r=>r.stamps),objects.map(o=>[o.item.id,o.item.name,o.item.cat,o.item.likes]),week,user?.id,home,near.map(r=>r.id)]);
+    key=JSON.stringify([signature(all),all.map(r=>r.stamps),objects.map(o=>[o.item.id,o.item.name,o.item.likes]),week,user?.id,home,near.map(r=>r.id)]);
   }
   if(key===cardsKey.explore)return;cardsKey.explore=key;
   $("found").replaceChildren(...sections.filter(s=>s[1]).flatMap(([title,,make])=>title?[el("h2",{textContent:title}),make()]:[make()]));
