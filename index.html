@@ -493,11 +493,10 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .room .slides{width:100%;aspect-ratio:3/4;border-radius:44px 44px 14px 14px;isolation:isolate}
 .room b{max-width:100%;padding:10px 4px 6px}
 .room small{background:#111;color:#fff;border-radius:99px;padding:3px 12px;font-size:.75rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* object of the week: the one black card */
-.card.obj.week{background:#111}
-.card.obj.week img{border:0}
-.card.obj.week b,.card.obj.week small{color:#fff}
-#found .card.obj.week{margin:0 0 4px}
+/* object of the week: its own category colour inside a glowing gold frame */
+.card.obj.week{border:4px solid #f2b705;box-shadow:0 0 0 2px #ffe08a,0 0 22px 6px #ffc92ecc;animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 2px #ffe08a,0 0 34px 12px #ffc92eee}}
+#found .card.obj.week{margin:4px 6px 14px;width:calc(100% - 12px)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -1058,17 +1057,11 @@ document.querySelector("h1").onclick=()=>go("home");
 $("back").onclick=()=>go("explore");
 // room cards, their photos sliding by
 let cardsKey={};
-// a Room wears the colour its owner gave to the category it has most of
-function roomColor(r){
-  const n=new Map();r.items.forEach(i=>i.cat!==OTHERS&&n.set(i.cat,(n.get(i.cat)||0)+1));
-  const top=[...n].sort((a,b)=>b[1]-a[1])[0]?.[0];
-  return catsOf(r).find(c=>c.name===top)?.color||"#fff";
-}
 function roomCard(r,n,section){
   const shots=r.items.slice(-6).reverse();
   const track=el("span",{className:"track"},...shots.map((i,k)=>el("img",{src:i.img,alt:k?"":i.name})));
   const b=el("button",{type:"button",className:"card room"},el("span",{className:"slides"},track),el("b",{textContent:r.name}),el("small",{textContent:count(r.items.length)}));
-  b.style.setProperty("--c",roomColor(r));b.dataset.id=section+r.id;b.dataset.at=0;
+  b.style.setProperty("--c","#ececec");b.dataset.id=section+r.id;b.dataset.at=0;
   b.onclick=()=>go("gallery",r.id);return b}
 const stocked=()=>rooms.map(r=>r.id===rid?{...r,items}:r).filter(r=>r.items?.length);
 // hottest = most objects added in the last 7 days, then the latest addition
@@ -1088,7 +1081,7 @@ function buildHome(){
 const grid=(cls,kids)=>el("div",{className:"grid "+cls},...kids);
 function objectCard({room,item},n){
   const b=el("button",{type:"button",className:"card obj"},el("img",{src:item.img,alt:""}),el("b",{textContent:item.name}),el("small",{textContent:room.name}));
-  b.style.setProperty("--c","#ececec");b.dataset.id="obj:"+item.id;
+  b.style.setProperty("--c",catsOf(room).find(c=>c.name===item.cat)?.color||GREY);b.dataset.id="obj:"+item.id;
   b.onclick=()=>{go("gallery",room.id);$("q").value=item.name;render()};return b}
 function ownerCard({id,name,list}){
   const c=el("div",{className:"owner"},el("b",{textContent:name}),el("span",{},...list.map(r=>{const b=el("button",{type:"button",textContent:r.name});b.onclick=()=>go("gallery",r.id);return b})));
