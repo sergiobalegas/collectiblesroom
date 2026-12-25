@@ -267,7 +267,7 @@ dialog p{margin:10px 4px;font:400 1.3rem var(--display)}
 dialog button{width:100%;border:1px solid var(--line);background:none;border-radius:10px;padding:10px}
 </style>
 <dialog id="sheet" aria-labelledby="sheetTitle"><div id="sheetBody"></div></dialog>
-<dialog id="zoom"><img id="zImg" alt=""><p id="zName"></p></dialog>
+<dialog id="zoom" tabindex="-1"><div class="zpic"><img id="zImg" alt=""><button type="button" id="zLike" class="likes" aria-label="Like"></button></div><div class="zbar"><p id="zName"></p><button type="button" id="zShare" class="round" aria-label="Share this card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M7 11H5v9h14v-9h-2"/></svg></button></div></dialog>
 <style>
 header{border-bottom:2px solid var(--line)}
 h1{font:800 1.15rem var(--display);letter-spacing:-.03em}
@@ -473,6 +473,15 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .primary.danger{background:#c9342c;color:#fff}
 #nameHint{margin:-4px 0 0;font-size:.8rem;opacity:.65}
 #dname:read-only{opacity:.6}
+.card[data-id]:not(.room){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.card img{-webkit-user-drag:none}
+.zpic{position:relative}
+#zoom .zpic .likes{position:absolute;top:8px;right:8px;width:auto;min-width:46px;height:46px;padding:0 10px;border:2px solid #111;font-size:1rem;cursor:pointer}
+#zoom .zpic .likes.on{background:#111;color:#fff}
+.zbar{display:flex;align-items:center;gap:10px}
+.zbar p{flex:1;min-width:0;overflow-wrap:anywhere}
+#zoom .zbar .round{width:44px;flex:none;padding:0;display:grid;place-items:center;height:44px}
+#sheet img.shot{display:block;width:auto;max-width:100%;max-height:48vh;margin:0 auto;border-radius:10px;cursor:auto}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -604,9 +613,73 @@ function stampRoom(){
 const picked=new Set(),onG=new Set(),onM=new Set();
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 
+// the expanded photo, with likes and sharing
+let zoomed=null;
+const itemById=id=>stocked().flatMap(r=>r.items).find(i=>i.id===id);
+const zoomLikes=()=>{const b=$("zLike");b.textContent=rows.find(r=>r.id===zoomed.id)?.likes||0;b.classList.toggle("on",liked.has(zoomed.id))};
+function openZoom(item){
+  zoomed=item;$("zImg").src=item.img;$("zImg").alt=item.name;$("zName").textContent=item.name;zoomLikes();
+  $("zoom").showModal();$("zoom").focus();anim($("zoom"),[{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"none"}]);
+}
+$("zLike").onclick=e=>{e.stopPropagation();
+  const own=user&&rows.find(r=>r.id===zoomed.id)?.user_id===user.id;if(own)return bump($("zLike"));
+  if(!user)$("zoom").close();likeItem(zoomed);if(user){zoomLikes();bump($("zLike"))}};
+$("zShare").onclick=e=>{e.stopPropagation();$("zoom").close();shareCard(zoomed)};
+
+// a picture of the card to send around
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function drawCard(row,room){
+  await Promise.all([document.fonts.load("800 60px Unbounded"),document.fonts.load("600 40px Figtree")]).catch(()=>{});
+  const src=photoUrl(row.photo_path),[pic,logo]=await Promise.all([loadImg(src.startsWith("http")?src+"?card":src),loadImg("apple-touch-icon.png?v=4").catch(()=>null)]);
+  const c=el("canvas",{width:1080,height:1440}),x=c.getContext("2d");
+  const box=(l,t,w,h,r,fill,line)=>{x.beginPath();x.roundRect(l,t,w,h,r);x.fillStyle=fill;x.fill();if(line){x.lineWidth=line;x.strokeStyle="#111";x.stroke()}};
+  const fit=(text,w)=>{if(x.measureText(text).width<=w)return text;while(text&&x.measureText(text+"…").width>w)text=text.slice(0,-1);return text+"…"};
+  const color=catsOf(room).find(k=>k.name===row.cat)?.color||GREY;
+  x.fillStyle="#fff";x.fillRect(0,0,1080,1440);
+  box(90,90,940,1210,72,"#111");box(60,60,940,1210,72,color,8);
+  x.save();x.beginPath();x.roundRect(110,110,840,840,44);x.clip();
+  const k=Math.max(840/pic.width,840/pic.height),w=pic.width*k,h=pic.height*k;x.drawImage(pic,110+(840-w)/2,110+(840-h)/2,w,h);x.restore();
+  box(110,110,840,840,44,"transparent",6);
+  x.textAlign="center";x.textBaseline="middle";
+  x.beginPath();x.arc(930,135,92,0,7);x.fillStyle="#fff";x.fill();x.lineWidth=8;x.strokeStyle="#111";x.stroke();
+  x.fillStyle="#ff3d6e";x.font="700 58px sans-serif";x.fillText("♥",930,108);
+  x.fillStyle="#111";x.font="800 46px Unbounded, sans-serif";x.fillText(row.likes||0,930,170);
+  x.textAlign="left";x.font="800 62px Unbounded, sans-serif";x.fillText(fit(row.name,830),115,1040);
+  const owner=ownerName(room.user_id);
+  x.font="600 44px Figtree, sans-serif";x.fillText(fit(owner?"Owned by "+owner:"From "+room.name,830),115,1125);
+  if(owner){x.globalAlpha=.7;x.font="600 36px Figtree, sans-serif";x.fillText(fit(room.name,830),115,1190);x.globalAlpha=1}
+  x.font="800 40px Unbounded, sans-serif";const a=x.measureText("Collectibles").width;x.font="400 40px Unbounded, sans-serif";const total=76+a+x.measureText("Room").width,left=(1080-total)/2;
+  if(logo)x.drawImage(logo,left,1340,64,64);
+  x.font="800 40px Unbounded, sans-serif";x.fillText("Collectibles",left+76,1374);x.font="400 40px Unbounded, sans-serif";x.fillText("Room",left+76+a,1374);
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),"image/png"));
+}
+async function shareCard(item){
+  const row=rows.find(r=>r.id===item.id),room=row&&roomOf(row.room_id);if(!room)return;
+  const url=location.origin+location.pathname+"?r="+room.id+"&i="+row.id;
+  let blob;try{blob=await drawCard(row,room)}catch{return tell("Couldn't make the card. Try again.")}
+  const file=new File([blob],"collectiblesroom-card.png",{type:"image/png"}),src=URL.createObjectURL(blob);
+  const download=()=>{el("a",{href:src,download:file.name}).click();tell("Image saved ✓")};
+  const send=action("Share",async()=>{
+    if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:row.name,text:url})}catch(e){if(e.name!=="AbortError")download()}return}
+    if(navigator.share){try{await navigator.share({title:row.name,url})}catch{}return}
+    download()},"create");
+  const keep=el("button",{type:"button",className:"primary keep",textContent:"Save image"});keep.onclick=download;
+  sheet("Share this card",el("img",{className:"shot",src,alt:row.name+" card"}),send,keep);
+}
+// press and hold an object to share it
+let holdTimer,held=false,holdAt;
+const holdable=e=>{const c=e.target.closest?.(".card[data-id]:not(.room)");return c&&!editing&&!e.target.closest(".tick,.del,figcaption button")?c:null};
+const unhold=()=>clearTimeout(holdTimer);
+addEventListener("pointerdown",e=>{held=false;unhold();const c=holdable(e);if(!c||e.button)return;holdAt=[e.clientX,e.clientY];
+  holdTimer=setTimeout(()=>{const item=itemById(c.dataset.id.replace("obj:",""));if(!item)return;held=true;navigator.vibrate?.(15);bump(c);shareCard(item)},500)},true);
+addEventListener("pointermove",e=>{if(holdAt&&Math.hypot(e.clientX-holdAt[0],e.clientY-holdAt[1])>10)unhold()},true);
+["pointerup","pointercancel","scroll"].forEach(n=>addEventListener(n,unhold,true));
+// lifting the finger after a hold must not also like, zoom or close anything
+addEventListener("click",e=>{if(held){held=false;e.stopPropagation();e.preventDefault()}},true);
+addEventListener("contextmenu",e=>{if(holdable(e))e.preventDefault()});
 function card(item,mine){
   const open=el("button",{type:"button",className:"open"},el("img",{src:item.img,alt:item.name}));
-  open.onclick=()=>{$("zImg").src=item.img;$("zImg").alt=item.name;$("zName").textContent=item.name;$("zoom").showModal();anim($("zoom"),[{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"none"}])};
+  open.onclick=()=>openZoom(item);
   const f=el("figure",{className:"card"},open,el("figcaption",{},el("div",{className:"info"},el("b",{textContent:item.name}),el("span",{textContent:"No. "+String(item.no).padStart(3,"0")+(mine?" · "+item.cat:"")})),el("span",{className:"likes"+(!mine&&liked.has(item.id)?" on":""),textContent:item.likes||0,title:"Likes"})));
   paint(f,item.cat);f.dataset.id=item.id;f.dataset.catColor=item.cat;
   if(!mine){f.tabIndex=0;f.setAttribute("aria-label","Like "+item.name);f.classList.add("likable");
@@ -1265,7 +1338,9 @@ $("delAccount").onclick=deleteAccount;
   await load();
   const shared=q.get("r")||rooms.find(r=>r.user_id===q.get("c"))?.id;
   if(shared&&roomOf(shared))show("gallery",shared);else show(q.has("rooms")?"explore":"home");
+  const linked=q.get("i")&&itemById(q.get("i"));
   history.replaceState({v:view,r:viewing},"",link(view,viewing));
+  if(linked)openZoom(linked);
   if(recovering&&user)newPassword();
 })();
 </script>
