@@ -189,10 +189,10 @@ h2 small{font:400 .8rem var(--body);color:var(--muted)}
 <div id="hot" class="grid roomGrid"></div>
 </section>
 <section id="explore" hidden>
-<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="rq" aria-label="Search Rooms, objects and owners" autocomplete="off"></div>
+<div class="finder"><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="rq" aria-label="Search Rooms, objects and owners" autocomplete="off"></div><button type="button" id="surprise" class="primary create">Surprise me</button></div>
 <div id="found"></div>
 </section>
-<section id="gallery" hidden><div class="account"><button type="button" id="back" class="round" aria-label="Back to Rooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="title"><b id="roomName"></b></div><button type="button" id="stampRoom" class="stars" aria-label="Stamp this Room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/></svg><b id="stampN">0</b></button></div><div class="chips" id="chips"></div><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="q" aria-label="Search by name" autocomplete="off"></div><div id="shelves"></div></section>
+<section id="gallery" hidden><div class="account"><button type="button" id="back" class="round" aria-label="Back to Rooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="title"><b id="roomName"></b><button type="button" id="byOwner" class="by"></button></div><button type="button" id="stampRoom" class="stars" aria-label="Stamp this Room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/></svg><b id="stampN">0</b></button></div><div class="chips" id="chips"></div><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="q" aria-label="Search by name" autocomplete="off"></div><div id="shelves"></div></section>
 <style>
 form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
 label{display:grid;gap:4px;font-weight:500;font-size:.9rem}
@@ -240,12 +240,15 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 </div>
 </section>
 <section id="profile" hidden>
+<button type="button" class="textBtn" id="viewMe">View my public profile</button>
+<div class="frame"><h2>Your avatar</h2><div id="avatars"></div></div>
 <form id="me" novalidate><label>Public name (shown to everyone)<input type="text" id="dname" maxlength="40" autocomplete="nickname"></label><p class="hint" id="nameHint"></p>
 <div class="field" id="myCountryBox"></div><label>Email<input type="email" id="myEmail" readonly></label><button class="primary create">Save</button><p id="meMsg" role="status"></p></form>
-<h2>Your Rooms</h2><div id="myRooms"></div>
+<div class="frame"><h2>Your Rooms</h2><div id="myRooms"></div></div>
 <button type="button" id="logout">Log out</button>
 <button type="button" class="textBtn" id="delAccount">Delete account</button>
 </section>
+<section id="owner" hidden></section>
 </main>
 <div id="splash" hidden aria-hidden="true"><div class="lockup">
 <svg viewBox="-4 0 128 108">
@@ -506,6 +509,31 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .search svg,.search .clear{z-index:1}
 .search .clear{position:absolute;right:9px;top:50%;margin-top:-16px;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#111;color:#fff;font:800 1.2rem/1 var(--body)}
 .search input:placeholder-shown~.clear{display:none}
+.finder{display:flex;gap:10px;align-items:center}
+.finder .search{flex:1;min-width:0}
+.finder .primary{flex:none;width:auto;margin:6px 4px 0 0;padding:12px 14px;white-space:nowrap}
+.frame{border:2px solid var(--line);border-radius:24px;box-shadow:5px 5px 0 var(--line);padding:16px;margin:18px 4px 0 0}
+.frame h2{margin:0 0 12px}
+.weekbox{max-width:420px;margin:20px auto 0;text-align:center}
+#found .weekbox .card.obj.week{margin:0;width:100%;max-width:none;text-align:left}
+@media (min-width:700px){.weekbox{max-width:320px}}
+#owner>.round{background:#fff;color:#111;border:2px solid #111;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;margin-bottom:4px}
+#profile #me{margin:18px 4px 0 0}
+.person{text-align:center;display:grid;justify-items:center;gap:6px}
+.person h2,.person p{margin:0}
+.person p .flag{margin-right:8px;vertical-align:-3px}
+.person .primary{width:auto;padding:12px 32px}
+.avatar{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #111;background:#ececec;color:#111;font-weight:800;font-size:1.3rem}
+.person .avatar{width:96px;height:96px;font-size:3rem}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}
+.stats span{display:grid;min-width:74px;padding:8px;border:2px solid #111;border-radius:14px}
+.stats b{font-size:1.2rem}
+#avatars{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+#avatars button{height:46px;padding:0;border:2px solid #ddd;border-radius:14px;background:#fff;font-size:1.5rem}
+#avatars button[aria-pressed="true"]{border-color:#111;background:#ececec;box-shadow:3px 3px 0 #111}
+.owner .who{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;color:inherit}
+.account .title .by{display:block;margin:2px auto 0;border:0;box-shadow:none;border-radius:0;background:none;padding:2px 6px;text-decoration:underline;font-weight:600;color:inherit;width:auto}
+#viewMe{margin-top:0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -557,10 +585,11 @@ async function fetchAll(table,columns,order){
 async function load(){
   if(!db){say("Setup needed: fill in config.js");return}
   try{
-    [profiles,rooms,rows]=await Promise.all([fetchAll("profiles","user_id,display_name,name_changed_at,country","user_id"),fetchAll("rooms","id,user_id,name,categories,stamps,created_at","created_at"),fetchAll("items","id,user_id,room_id,name,cat,photo_path,likes,created_at","created_at")]);
-    liked=new Set();stamped="";
+    [profiles,rooms,rows]=await Promise.all([fetchAll("profiles","user_id,display_name,name_changed_at,country,avatar,followers","user_id"),fetchAll("rooms","id,user_id,name,categories,stamps,created_at","created_at"),fetchAll("items","id,user_id,room_id,name,cat,photo_path,likes,created_at","created_at")]);
+    liked=new Set();stamped="";following=new Set();
     if(user){
       (await fetchAll("likes","item_id","item_id")).forEach(x=>liked.add(x.item_id));
+      (await fetchAll("follows","followed","followed")).forEach(x=>following.add(x.followed));
       stamped=check(await db.from("stamps").select("room_id").eq("day",today())).data[0]?.room_id||"";
     }
     if(user&&!myRooms().length)rooms.push(check(await db.from("rooms").insert({name:"My Room"}).select("id,user_id,name,categories,stamps,created_at").single()).data);
@@ -739,6 +768,7 @@ function flip(box,fn){
     if(!a||!a.width)pop(c,n++);else if(a.x!==b.x||a.y!==b.y)anim(c,[{transform:`translate(${a.x-b.x}px,${a.y-b.y}px)`},{transform:"none"}])});
 }
 function render(){flip($("gallery"),()=>flip($("mine"),draw));$("roomName").textContent=roomOf(viewing)?.name||"";
+  {const id=roomOf(viewing)?.user_id,name=id&&ownerName(id);$("byOwner").textContent=name?"by "+name:"";$("byOwner").hidden=!name;$("byOwner").onclick=()=>go("owner",id)}
   $("stampN").textContent=roomOf(viewing)?.stamps||0;$("stampMine").textContent=roomOf(rid)?.stamps||0;
   $("stampRoom").classList.toggle("on",stamped===viewing);$("stampRoom").setAttribute("aria-pressed",stamped===viewing);pills()}
 // multi-select chips: nothing selected means everything
@@ -969,8 +999,10 @@ function draw(){
   if(picked.size)$("bulkN").textContent=picked.size+" selected";
   $("bulkDel").classList.remove("sure");$("bulkDel").textContent="Delete";
 }
-const ORDER={home:0,explore:1,gallery:2,mine:3,profile:4};
+const ORDER={home:0,explore:1,owner:2,gallery:2,mine:3,profile:4};
+let person="",following=new Set();
 function show(next,room){
+  if(next==="owner"){person=room||person;if(!profiles.some(p=>p.user_id===person))next="explore"}
   if(next==="profile"&&!user)next="mine";
   if(next==="gallery"){if(!roomOf(room))next="explore";else if(room!==viewing){viewing=room;onG.clear();$("q").value=""}}
   const from=view;view=next;
@@ -979,17 +1011,19 @@ function show(next,room){
   document.title=next==="gallery"?roomOf(viewing).name+" · CollectiblesRoom":"CollectiblesRoom · Show your collection to the world";
   if(next==="home")buildHome();
   if(next==="explore")buildExplore();
+  if(next==="owner")drawOwner();
   if(next==="profile")drawProfile();
   scrollTo(0,0);loginLabel();render();
   if(from!==next){const e=$(next),dir=ORDER[next]>ORDER[from]?1:-1;
     anim(e,[{opacity:0,transform:`translateX(${60*dir}px)`},{opacity:1,transform:"none"}]);
     e.querySelectorAll(".card").forEach(pop)}
 }
-const link=(v,room)=>location.pathname+(v==="gallery"?"?r="+room:v==="explore"?"?rooms":"");
+const link=(v,room)=>location.pathname+(v==="owner"?"?u="+person:v==="gallery"?"?r="+room:v==="explore"?"?rooms":"");
+const stateRoom=()=>view==="owner"?person:viewing;
 // each screen gets its own history entry, so the phone's back button works
 function go(next,room){
   show(next,room);
-  history.pushState({v:view,r:viewing},"",link(view,viewing));
+  history.pushState({v:view,r:stateRoom()},"",link(view,viewing));
 }
 addEventListener("popstate",e=>show(e.state?.v||"home",e.state?.r));
 $("zoom").onclick=()=>{
@@ -1040,6 +1074,7 @@ document.querySelectorAll(".search").forEach(box=>{
   input.placeholder=" ";x.setAttribute("aria-label","Clear search");
   x.onclick=()=>{input.value="";input.dispatchEvent(new Event("input"));input.focus()};box.append(x);
 });
+$("surprise").onclick=()=>{const l=stocked().filter(r=>r.user_id!==user?.id);if(l.length)go("gallery",l[Math.floor(Math.random()*l.length)].id)};
 $("q").oninput=$("mq").oninput=render;$("rq").oninput=()=>buildExplore();
 const editLabel=()=>{$("edit").textContent=editing?"✓ Done":"✎ Edit categories";$("edit").setAttribute("aria-pressed",editing);$("addCat").hidden=!editing};
 $("edit").onclick=()=>{if(renaming)commitRename();editing=!editing;coloring="";picked.clear();$("catMsg").textContent="";editLabel();render();
@@ -1097,11 +1132,53 @@ function objectCard({room,item},n){
   const b=el("button",{type:"button",className:"card obj"},el("img",{src:item.img,alt:""}),el("b",{textContent:item.name}),el("small",{textContent:room.name}));
   b.style.setProperty("--c",catsOf(room).find(c=>c.name===item.cat)?.color||GREY);b.dataset.id="obj:"+item.id;
   b.onclick=()=>{go("gallery",room.id);$("q").value=item.name;render()};return b}
+const AVATARS=["🦊","🐼","🐸","🐙","🦉","🐯","🦄","🐲","🤖","👾","🚀","🎩","🎸","🎮","⚽","💎"];
+const profileOf=id=>profiles.find(p=>p.user_id===id);
+const avatar=id=>el("span",{className:"avatar",textContent:profileOf(id)?.avatar||(ownerName(id)||"?")[0].toUpperCase()});
+async function follow(id){
+  if(!user){go("mine");return tell("Log in to follow collectors.")}
+  const on=following.has(id),p=profileOf(id);
+  const res=on?await db.from("follows").delete().eq("followed",id):await db.from("follows").insert({followed:id});
+  if(res.error)return say("Not saved: "+res.error.message);
+  on?following.delete(id):following.add(id);p.followers=Math.max(0,(p.followers||0)+(on?-1:1));cardsKey={};drawOwner();tell(on?"Unfollowed":"Following ✓");
+}
+function drawOwner(){
+  const p=profileOf(person);if(!p)return;
+  const list=stocked().filter(r=>r.user_id===person),all=list.flatMap(room=>room.items.map(item=>({room,item}))),mine=person===user?.id;
+  const since=rooms.filter(r=>r.user_id===person).map(r=>Date.parse(r.created_at)).filter(Boolean).sort((a,b)=>a-b)[0];
+  const name=p.display_name||"Collector",land=COUNTRIES.find(c=>c.code===p.country);
+  document.title=name+" · CollectiblesRoom";
+  const back=el("button",{type:"button",className:"round"});back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+  back.setAttribute("aria-label","Back to Explore");back.onclick=()=>go("explore");
+  const act=el("button",{type:"button",className:"primary "+(following.has(person)?"keep":"create"),textContent:mine?"Edit profile":following.has(person)?"Following ✓":"Follow"});
+  act.onclick=()=>mine?go("profile"):follow(person);
+  const head=el("div",{className:"frame person"},avatar(person),el("h2",{textContent:name}));
+  if(land)head.append(el("p",{},flag(land.code),land.name));
+  if(since)head.append(el("small",{textContent:"Collector since "+new Date(since).toLocaleDateString("en-GB",{month:"long",year:"numeric"})}));
+  const sum=(l,f)=>l.reduce((n,x)=>n+(f(x)||0),0);
+  head.append(el("div",{className:"stats"},...[["Rooms",list.length],["Objects",all.length],["Likes",sum(all,o=>o.item.likes)],["Stamps",sum(list,r=>r.stamps)],["Followers",p.followers||0]]
+    .map(([t,n])=>el("span",{},el("b",{textContent:n}),el("small",{textContent:t})))),act);
+  const top=all.filter(o=>o.item.likes>0).sort((a,b)=>b.item.likes-a.item.likes).slice(0,4);
+  $("owner").replaceChildren(back,head,
+    ...(top.length?[el("h2",{textContent:"Most liked objects"}),grid("",top.map(objectCard))]:[]),
+    el("h2",{textContent:"Rooms"}),list.length?grid("roomGrid",list.map((r,n)=>roomCard(r,n,"owner:"))):empty("Nothing to show yet."));
+}
+function drawAvatars(){
+  const mine=profileOf(user.id);
+  $("avatars").replaceChildren(...AVATARS.map(a=>{const b=el("button",{type:"button",textContent:a});b.setAttribute("aria-pressed",mine?.avatar===a);
+    b.onclick=async()=>{const res=await db.from("profiles").update({avatar:a}).eq("user_id",user.id);
+      if(res.error)return say("Not saved: "+res.error.message);
+      if(mine)mine.avatar=a;cardsKey={};drawAvatars();bump($("avatars").querySelector('[aria-pressed="true"]'));tell("Avatar saved ✓")};
+    return b}));
+}
+$("viewMe").onclick=()=>go("owner",user.id);
 function ownerCard({id,name,list}){
-  const c=el("div",{className:"owner"},el("b",{textContent:name}),el("span",{},...list.map(r=>{const b=el("button",{type:"button",textContent:r.name});b.onclick=()=>go("gallery",r.id);return b})));
+  const who=el("button",{type:"button",className:"who"},avatar(id),el("b",{textContent:name}));who.onclick=()=>go("owner",id);
+  const c=el("div",{className:"owner"},who,el("span",{},...list.map(r=>{const b=el("button",{type:"button",textContent:r.name});b.onclick=()=>go("gallery",r.id);return b})));
   c.dataset.id="owner:"+id;return c}
 const plural=(n,word)=>n+" "+word+(n===1?"":"s");
 function buildExplore(){
+  $("surprise").hidden=!stocked().some(r=>r.user_id!==user?.id);
   const term=plain($("rq").value.trim()),all=stocked(),has=t=>plain(t).includes(term);
   let sections,key;
   if(term){
@@ -1128,10 +1205,9 @@ function buildExplore(){
     const near=home?others.filter(r=>countryOf(r)===home).slice(0,6):[];
     const fresh=[...objects].sort((a,b)=>b.at-a.at).slice(0,6);
     sections=[
-      ["Object of the week",star?1:0,()=>{const c=objectCard(star,0);c.classList.add("week");
-        const owner=ownerName(star.room.user_id);c.querySelector("small").textContent=(owner?"Owned by "+owner:star.room.name)+(star.item.likes?" · "+plural(star.item.likes,"like"):"");return c}],
-      ["",others.length,()=>{const b=el("button",{type:"button",className:"primary create surprise",textContent:"Surprise me"});
-        b.onclick=()=>go("gallery",others[Math.floor(Math.random()*others.length)].id);return b}],
+      ["",star?1:0,()=>{const c=objectCard(star,0);c.classList.add("week");
+        const owner=ownerName(star.room.user_id);c.querySelector("small").textContent=(owner?"Owned by "+owner:star.room.name)+(star.item.likes?" · "+plural(star.item.likes,"like"):"");return el("div",{className:"frame weekbox"},el("h2",{textContent:"Object of the week"}),c)}],
+      roomsOf("Following",all.filter(r=>following.has(r.user_id))),
       ["Objects just added",fresh.length,()=>cardsOf(fresh)],
       roomsOf("Hottest Rooms",hottest(all).slice(0,6)),
       roomsOf("Stamped",stampedRooms,r=>plural(r.stamps,"Stamp")+" · "+count(r.items.length)),
@@ -1139,7 +1215,7 @@ function buildExplore(){
       roomsOf("From your country",near,null,()=>flag(home)),
       roomsOf("Collectors’ Rooms",[...all].sort((a,b)=>b.items.length-a.items.length).slice(0,6)),
       roomsOf("New Rooms",[...all].reverse().slice(0,6))];
-    key=JSON.stringify([signature(all),all.map(r=>r.stamps),objects.map(o=>[o.item.id,o.item.name,o.item.likes]),week,user?.id,home,near.map(r=>r.id)]);
+    key=JSON.stringify([signature(all),all.map(r=>r.stamps),objects.map(o=>[o.item.id,o.item.name,o.item.likes]),week,user?.id,home,near.map(r=>r.id),[...following]]);
   }
   if(key===cardsKey.explore)return;cardsKey.explore=key;
   $("found").replaceChildren(...sections.filter(s=>s[1]).flatMap(([title,,make])=>title?[el("h2",{textContent:title}),make()]:[make()]));
@@ -1196,7 +1272,7 @@ function nameLock(){
   $("nameHint").textContent=wait?"You can change your name again on "+wait+".":"Your name can be changed once every 30 days.";
 }
 function drawProfile(){
-  nameLock();
+  nameLock();drawAvatars();
   $("dname").value=ownerName(user.id);myCountry.code=user.user_metadata?.country;$("myEmail").value=user.email||"";$("meMsg").textContent="";
   const own=myRooms();
   $("myRooms").replaceChildren(...own.map(r=>roomRow(r,own.length<2)));
@@ -1248,7 +1324,7 @@ $("me").onsubmit=async e=>{e.preventDefault();
   const old=ownerName(user.id),name=$("dname").value.trim();
   if(!name){$("dname").value=old;$("meMsg").textContent="Write your name.";return}
   if(name!==old){
-    const res=await db.from("profiles").update({display_name:name}).eq("user_id",user.id).select("user_id,display_name,name_changed_at,country").single();
+    const res=await db.from("profiles").update({display_name:name}).eq("user_id",user.id).select("user_id,display_name,name_changed_at,country,avatar,followers").single();
     if(res.error){$("meMsg").textContent=res.error.message;return}
     profiles=[...profiles.filter(p=>p.user_id!==user.id),res.data];cardsKey={};
   }
@@ -1384,9 +1460,9 @@ $("delAccount").onclick=deleteAccount;
   const q=new URLSearchParams(location.search);
   await load();
   const shared=q.get("r")||rooms.find(r=>r.user_id===q.get("c"))?.id;
-  if(shared&&roomOf(shared))show("gallery",shared);else show(q.has("rooms")?"explore":"home");
+  if(q.get("u"))show("owner",q.get("u"));else if(shared&&roomOf(shared))show("gallery",shared);else show(q.has("rooms")?"explore":"home");
   const linked=q.get("i")&&itemById(q.get("i"));
-  history.replaceState({v:view,r:viewing},"",link(view,viewing));
+  history.replaceState({v:view,r:stateRoom()},"",link(view,viewing));
   if(linked)openZoom(linked);
   if(recovering&&user)newPassword();
 })();
