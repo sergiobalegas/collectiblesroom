@@ -267,7 +267,7 @@ dialog p{margin:10px 4px;font:400 1.3rem var(--display)}
 dialog button{width:100%;border:1px solid var(--line);background:none;border-radius:10px;padding:10px}
 </style>
 <dialog id="sheet" aria-labelledby="sheetTitle"><div id="sheetBody"></div></dialog>
-<dialog id="zoom" tabindex="-1"><div class="zpic"><img id="zImg" alt=""><button type="button" id="zLike" class="likes" aria-label="Like"></button></div><div class="zbar"><p id="zName"></p><button type="button" id="zShare" class="round" aria-label="Share this card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M7 11H5v9h14v-9h-2"/></svg></button></div></dialog>
+<dialog id="zoom" tabindex="-1"><div class="zpic"><img id="zImg" alt=""><button type="button" id="zShare" class="round" aria-label="Share this card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M7 11H5v9h14v-9h-2"/></svg></button></div><div class="zbar"><p id="zName"></p><button type="button" id="zLike" class="likes" aria-label="Like"></button></div></dialog>
 <style>
 header{border-bottom:2px solid var(--line)}
 h1{font:800 1.15rem var(--display);letter-spacing:-.03em}
@@ -476,11 +476,12 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .card[data-id]:not(.room){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .card img{-webkit-user-drag:none}
 .zpic{position:relative}
-#zoom .zpic .likes{position:absolute;top:10px;right:10px;width:auto;min-width:44px;height:44px;padding:0 10px;border:0;box-shadow:0 2px 10px #0004;font-size:1rem;cursor:pointer}
-#zoom .zpic .likes.on{background:#111;color:#fff}
+#zoom .zpic .round{position:absolute;top:10px;right:10px;width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:#111;box-shadow:0 2px 10px #0004}
+#zoom .zbar .likes{width:auto;min-width:44px;height:44px;padding:0 10px;font-size:1rem;cursor:pointer}
+#zoom .zbar .likes.on{background:#111;color:#fff}
 .zbar{display:flex;align-items:center;gap:12px;margin:14px 4px 4px}
 .zbar p{flex:1;min-width:0;overflow-wrap:anywhere;margin:0}
-#zoom .zbar .round{width:44px;flex:none;padding:0;display:grid;place-items:center;height:44px}
+#sheetTitle:has(~.shot){text-align:center}
 #sheet img.shot{display:block;width:auto;max-width:100%;max-height:48vh;margin:0 auto;border-radius:10px;cursor:auto}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
