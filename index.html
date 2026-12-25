@@ -497,6 +497,12 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .card.obj.week{background:#f5c02c!important;border:3px solid #a87a00;box-shadow:0 0 12px 2px #ffc92e88}
 .card.obj.week img{border-color:#a87a00}
 #found .card.obj.week{margin:4px 6px 14px;width:calc(100% - 12px)}
+/* a cross to clear any search; it only shows when there is text */
+.search input::-webkit-search-cancel-button{display:none}
+.search input{padding-right:52px}
+.search svg,.search .clear{z-index:1}
+.search .clear{position:absolute;right:9px;top:50%;margin-top:-16px;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#111;color:#fff;font:800 1.2rem/1 var(--body)}
+.search input:placeholder-shown~.clear{display:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -1026,6 +1032,11 @@ $("add").onsubmit=e=>{
   if(missing){$("msg").textContent=missing;anim($("add"),[0,-10,8,-5,3,0].map(x=>({transform:`translateX(${x}px)`})),{easing:"linear"});return}
   addItem(name,cat);
 };
+document.querySelectorAll(".search").forEach(box=>{
+  const input=box.querySelector("input"),x=el("button",{type:"button",className:"clear",textContent:"×"});
+  input.placeholder=" ";x.setAttribute("aria-label","Clear search");
+  x.onclick=()=>{input.value="";input.dispatchEvent(new Event("input"));input.focus()};box.append(x);
+});
 $("q").oninput=$("mq").oninput=render;$("rq").oninput=()=>buildExplore();
 const editLabel=()=>{$("edit").textContent=editing?"✓ Done":"✎ Edit categories";$("edit").setAttribute("aria-pressed",editing);$("addCat").hidden=!editing};
 $("edit").onclick=()=>{if(renaming)commitRename();editing=!editing;coloring="";picked.clear();$("catMsg").textContent="";editLabel();render();
