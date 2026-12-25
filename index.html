@@ -493,9 +493,9 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .room .slides{width:100%;aspect-ratio:3/4;border-radius:44px 44px 14px 14px;isolation:isolate}
 .room b{max-width:100%;padding:10px 4px 6px}
 .room small{background:#111;color:#fff;border-radius:99px;padding:3px 12px;font-size:.75rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* object of the week: its own category colour inside a glowing gold frame */
-.card.obj.week{border:4px solid #f2b705;box-shadow:0 0 0 2px #ffe08a,0 0 22px 6px #ffc92ecc;animation:glow 2.4s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 0 2px #ffe08a,0 0 34px 12px #ffc92eee}}
+/* object of the week: all gold, with a soft glow (!important beats the card's category colour) */
+.card.obj.week{background:#f5c02c!important;border:3px solid #a87a00;box-shadow:0 0 12px 2px #ffc92e88}
+.card.obj.week img{border-color:#a87a00}
 #found .card.obj.week{margin:4px 6px 14px;width:calc(100% - 12px)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1118,12 +1118,12 @@ function buildExplore(){
         const owner=ownerName(star.room.user_id);c.querySelector("small").textContent=(owner?"Owned by "+owner:star.room.name)+(star.item.likes?" · "+plural(star.item.likes,"like"):"");return c}],
       ["",others.length,()=>{const b=el("button",{type:"button",className:"primary create surprise",textContent:"Surprise me"});
         b.onclick=()=>go("gallery",others[Math.floor(Math.random()*others.length)].id);return b}],
-      ["Just added",fresh.length,()=>cardsOf(fresh)],
-      roomsOf("Hottest",hottest(all).slice(0,6)),
+      ["Objects just added",fresh.length,()=>cardsOf(fresh)],
+      roomsOf("Hottest Rooms",hottest(all).slice(0,6)),
       roomsOf("Stamped",stampedRooms,r=>plural(r.stamps,"Stamp")+" · "+count(r.items.length)),
       ["Liked objects",loved.length,()=>grid("",loved.map((o,n)=>{const c=objectCard(o,n);c.querySelector("small").textContent=plural(o.item.likes,"like")+" · "+o.room.name;return c}))],
       roomsOf("From your country",near,null,()=>flag(home)),
-      roomsOf("Collectors",[...all].sort((a,b)=>b.items.length-a.items.length).slice(0,6)),
+      roomsOf("Collectors’ Rooms",[...all].sort((a,b)=>b.items.length-a.items.length).slice(0,6)),
       roomsOf("New Rooms",[...all].reverse().slice(0,6))];
     key=JSON.stringify([signature(all),all.map(r=>r.stamps),objects.map(o=>[o.item.id,o.item.name,o.item.likes]),week,user?.id,home,near.map(r=>r.id)]);
   }
