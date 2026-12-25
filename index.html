@@ -900,14 +900,33 @@ $("zoom").onclick=()=>{
   anim($("zoom"),[{opacity:1,transform:"none"},{opacity:0,transform:"scale(.7)"}],{duration:180,easing:"ease-in",fill:"forwards"}).onfinish=function(){$("zoom").close();this.cancel()};
 };
 $("tG").onclick=()=>go("explore");$("tM").onclick=()=>go("mine");$("tP").onclick=()=>go("profile");
-const clearPhoto=()=>{photo="";$("photo").value="";$("preview").hidden=true;$("hint").hidden=false};
+// AI pre-fills name and category; anything typed or chosen by hand is left alone
+let guess={name:"",cat:""};
+async function suggest(){
+  const shot=photo,box=$("name");if(!user)return;
+  if(box.value===guess.name)box.value="";
+  if($("category").value===guess.cat)setAddCat("");
+  guess={name:"",cat:""};box.placeholder="Looking at your photo…";
+  try{
+    const img=new Image();img.src=shot;await img.decode();
+    const k=Math.min(1,768/Math.max(img.width,img.height)),c=el("canvas",{width:Math.round(img.width*k),height:Math.round(img.height*k)});
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    const{data}=await db.functions.invoke("suggest",{body:{image:c.toDataURL("image/jpeg",.7).split(",")[1],categories:cats.map(x=>x.name).filter(n=>n!==OTHERS)}});
+    if(shot!==photo)return;
+    if(data?.error==="limit")tell("No more AI suggestions today.");
+    if(data?.name&&!box.value.trim()){box.value=guess.name=data.name;pop(box)}
+    if(data?.category&&!$("category").value&&cats.some(x=>x.name===data.category)){guess.cat=data.category;setAddCat(data.category);pop($("addDD"))}
+  }catch{}
+  finally{if(shot===photo||!photo)box.placeholder=""}
+}
+const clearPhoto=()=>{$("name").placeholder="";photo="";$("photo").value="";$("preview").hidden=true;$("hint").hidden=false};
 $("photo").onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   const url=URL.createObjectURL(file);
   try{const img=new Image();img.src=url;await img.decode();
     const k=Math.min(1,1000/Math.max(img.width,img.height)),c=el("canvas",{width:Math.round(img.width*k),height:Math.round(img.height*k)}),x=c.getContext("2d");
     x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
-    photo=c.toDataURL("image/jpeg",.8);$("preview").src=photo;$("preview").hidden=false;$("hint").hidden=true;pop($("preview"));$("msg").textContent="";
+    photo=c.toDataURL("image/jpeg",.8);$("preview").src=photo;$("preview").hidden=false;$("hint").hidden=true;pop($("preview"));$("msg").textContent="";suggest();
   }catch{clearPhoto();$("msg").textContent="That photo can't be read. Try a JPG or PNG."}
   URL.revokeObjectURL(url);
 };
