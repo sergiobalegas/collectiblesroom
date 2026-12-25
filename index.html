@@ -241,8 +241,9 @@ input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--l
 </div>
 </section>
 <section id="profile" hidden>
-<button type="button" class="textBtn" id="viewMe">View my public profile</button>
-<div class="frame"><h2>Your avatar</h2><div id="avatars"></div></div>
+<div id="meRow"><button type="button" id="avatarBtn" aria-haspopup="true" aria-expanded="false" aria-controls="avatars"><span class="avatar"></span><b>Your avatar</b><i aria-hidden="true">▾</i></button>
+<button type="button" id="viewMe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 16c.6-2.6 4.8-2.6 5.4 0M14 10h4M14 14h4"/></svg><b>View my profile</b></button>
+<div id="avatars" hidden></div></div>
 <form id="me" novalidate><label>Public name (shown to everyone)<input type="text" id="dname" maxlength="40" autocomplete="nickname"></label><p class="hint" id="nameHint"></p>
 <div class="field" id="myCountryBox"></div><label>Email<input type="email" id="myEmail" readonly></label><button class="primary create">Save</button><p id="meMsg" role="status"></p></form>
 <div class="frame"><h2>Your Rooms</h2><div id="myRooms"></div></div>
@@ -528,15 +529,21 @@ footer .brand{white-space:nowrap}footer .brand b{font-weight:800}
 .person .primary{width:auto;padding:12px 32px}
 .avatar{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #111;background:#ececec;color:#111;font-weight:800;font-size:1.3rem}
 .person .avatar{width:96px;height:96px;font-size:3rem}
-.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}
-.stats span{display:grid;min-width:74px;padding:8px;border:2px solid #111;border-radius:14px}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0;width:100%}
+.stats span{display:grid;flex:0 0 calc((100% - 16px)/3);padding:8px;border:2px solid #111;border-radius:14px}
 .stats b{font-size:1.2rem}
-#avatars{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
-#avatars button{height:46px;padding:0;border:2px solid #ddd;border-radius:14px;background:#fff;font-size:1.5rem}
-#avatars button[aria-pressed="true"]{border-color:#111;background:#ececec;box-shadow:3px 3px 0 #111}
+@media (min-width:600px){.stats span{flex-basis:calc((100% - 32px)/5)}}
+#meRow{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 4px 0 0}
+#avatarBtn,#viewMe{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;margin:0;padding:14px 8px;border:2px solid var(--line);border-radius:24px;box-shadow:5px 5px 0 var(--line);background:#fff;color:#111;text-decoration:none}
+#avatarBtn{position:relative}
+#avatarBtn i{position:absolute;top:10px;right:14px;font-style:normal}
+#viewMe svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#avatars{position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;padding:12px;background:#fff;border:2px solid #111;border-radius:20px;box-shadow:5px 5px 0 #111}
+#avatars[hidden]{display:none}
+#avatars button{height:46px;margin:0;padding:0;border:2px solid #ddd;border-radius:14px;background:#fff;font-size:1.5rem}
+#avatars button[aria-pressed="true"]{border-color:#111;background:#ececec}
 .owner .who{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;color:inherit}
 .account .title .by{display:block;margin:2px auto 0;border:0;box-shadow:none;border-radius:0;background:none;padding:2px 6px;text-decoration:underline;font-weight:600;color:inherit;width:auto}
-#viewMe{margin-top:0}
 .pin{position:absolute;top:14px;left:14px;z-index:1;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #111;background:#fff;color:#111}
 .pin svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .pin[aria-pressed="true"]{background:#ffc93c}
@@ -1182,15 +1189,20 @@ function drawOwner(){
   const top=all.filter(o=>o.item.likes>0).sort((a,b)=>b.item.likes-a.item.likes).slice(0,4);
   $("owner").replaceChildren(back,head,box,
     ...(best.length?[el("h2",{textContent:"Top objects"}),grid("",best.map(objectCard))]:mine?[el("h2",{textContent:"Top objects"}),empty("Pin up to 10 objects in My Rooms to show them here.")]:[]),
-    ...(top.length?[el("h2",{textContent:"Most liked objects"}),grid("",top.map(objectCard))]:[]),
-    el("h2",{textContent:"Rooms"}),list.length?grid("roomGrid",list.map((r,n)=>roomCard(r,n,"owner:"))):empty("Nothing to show yet."));
+    el("h2",{textContent:"Rooms"}),list.length?grid("roomGrid",list.map((r,n)=>roomCard(r,n,"owner:"))):empty("Nothing to show yet."),
+    ...(top.length?[el("h2",{textContent:"Most liked objects"}),grid("",top.map(objectCard))]:[]));
 }
+const openAvatars=open=>{$("avatars").hidden=!open;$("avatarBtn").setAttribute("aria-expanded",open);if(open)pop($("avatars"))};
+$("avatarBtn").onclick=()=>openAvatars($("avatars").hidden);
+addEventListener("click",e=>{if(!e.target.closest("#meRow"))openAvatars(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape")openAvatars(false)});
 function drawAvatars(){
-  const mine=profileOf(user.id);
-  $("avatars").replaceChildren(...AVATARS.map(a=>{const b=el("button",{type:"button",textContent:a});b.setAttribute("aria-pressed",mine?.avatar===a);
+  const mine=profileOf(user.id),face=$("avatarBtn").firstElementChild;
+  face.textContent=avatar(user.id).textContent;
+  $("avatars").replaceChildren(...AVATARS.map(a=>{const b=el("button",{type:"button",textContent:a});b.setAttribute("aria-label","Avatar "+a);b.setAttribute("aria-pressed",mine?.avatar===a);
     b.onclick=async()=>{const res=await db.from("profiles").update({avatar:a}).eq("user_id",user.id);
       if(res.error)return say("Not saved: "+res.error.message);
-      if(mine)mine.avatar=a;cardsKey={};drawAvatars();bump($("avatars").querySelector('[aria-pressed="true"]'));tell("Avatar saved ✓")};
+      if(mine)mine.avatar=a;cardsKey={};drawAvatars();openAvatars(false);bump($("avatarBtn").firstElementChild);tell("Avatar saved ✓")};
     return b}));
 }
 $("viewMe").onclick=()=>go("owner",user.id);
@@ -1302,7 +1314,7 @@ function nameLock(){
   $("nameHint").textContent=wait?"You can change your name again on "+wait+".":"Your name can be changed once every 30 days.";
 }
 function drawProfile(){
-  nameLock();drawAvatars();
+  nameLock();openAvatars(false);drawAvatars();
   $("dname").value=ownerName(user.id);myCountry.code=user.user_metadata?.country;$("myEmail").value=user.email||"";$("meMsg").textContent="";
   const own=myRooms();
   $("myRooms").replaceChildren(...own.map(r=>roomRow(r,own.length<2)));
